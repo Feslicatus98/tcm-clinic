@@ -2,148 +2,477 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TCM Clinic</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f4f7f5;color:#263b32;font-family:Arial,sans-serif}
-header{background:#245747;color:white;padding:18px 24px;display:flex;align-items:center;justify-content:space-between}
-header h2{margin:0;font-size:22px}
-header p{margin:5px 0 0;color:#dcebe4;font-size:13px}
-button{cursor:pointer;font-family:inherit}
-.logout{background:#ffffff20;color:white;border:1px solid #ffffff70;border-radius:8px;padding:9px 13px}
-.container{max-width:1100px;margin:28px auto;padding:0 18px}
-.welcome{margin-bottom:24px}
-.welcome h2{margin:0 0 7px}
-.muted{color:#77847d;font-size:14px}
-.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-.card{background:white;border-radius:13px;padding:22px;box-shadow:0 2px 12px #00000008}
-.number{font-size:30px;font-weight:bold;color:#245747;margin:10px 0 4px}
-.menu{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:15px}
-.menu button{background:white;border:1px solid #e4eae5;border-radius:12px;padding:20px;text-align:left;color:#245747;font-size:16px}
-.menu button:hover{background:#edf5ef}
-.menu small{display:block;color:#77847d;margin-top:7px}
-#page{background:white;border-radius:13px;padding:24px;margin-top:22px}
-.action{background:#245747;color:white;border:0;border-radius:8px;padding:11px 17px}
-#loginArea{max-width:420px;margin:45px auto}
-input{width:100%;padding:13px;border:1px solid #ddd;border-radius:8px;margin:8px 0 17px;font-size:16px}
-#message{color:#b42318;margin-top:12px}
-footer{text-align:center;color:#929b95;font-size:12px;padding:30px}
-[hidden]{display:none!important}
-@media(max-width:550px){.cards,.menu{grid-template-columns:1fr}header{padding:15px}.container{margin-top:20px}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TCM Clinic | ระบบจัดการคลินิก</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f7f6;
+      color: #263b35;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      border-radius: 9px;
+      padding: 11px 16px;
+    }
+
+    .hidden { display: none !important; }
+
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-box {
+      background: white;
+      width: 100%;
+      max-width: 390px;
+      padding: 32px;
+      border-radius: 18px;
+      box-shadow: 0 8px 30px #0000000d;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .brand h1 {
+      color: #28745d;
+      margin-bottom: 5px;
+    }
+
+    .brand p {
+      color: #87958f;
+      font-size: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      margin: 15px 0 7px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #dce5e0;
+      border-radius: 9px;
+      background: white;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #39866c;
+    }
+
+    .primary {
+      background: #28745d;
+      color: white;
+    }
+
+    .primary:hover { background: #205e4c; }
+
+    .full { width: 100%; margin-top: 20px; }
+
+    .message {
+      margin-top: 15px;
+      font-size: 14px;
+      color: #bd4545;
+      line-height: 1.5;
+    }
+
+    .app { min-height: 100vh; }
+
+    .topbar {
+      background: white;
+      padding: 15px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e8eeeb;
+    }
+
+    .topbar h2 {
+      color: #28745d;
+      font-size: 20px;
+      margin: 0;
+    }
+
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .logout {
+      background: #f4e9e7;
+      color: #a34b43;
+    }
+
+    .layout {
+      display: flex;
+      min-height: calc(100vh - 61px);
+    }
+
+    .sidebar {
+      width: 220px;
+      background: white;
+      padding: 22px 14px;
+      border-right: 1px solid #e8eeeb;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: #53675f;
+      margin-bottom: 8px;
+    }
+
+    .nav-btn.active {
+      background: #e8f3ee;
+      color: #28745d;
+      font-weight: bold;
+    }
+
+    .content {
+      padding: 28px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .page-title {
+      margin: 0 0 22px;
+      font-size: 24px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+    }
+
+    .stat-card, .panel {
+      background: white;
+      padding: 22px;
+      border-radius: 14px;
+      border: 1px solid #edf1ee;
+    }
+
+    .stat-card p {
+      color: #7b8a83;
+      margin: 0 0 12px;
+    }
+
+    .stat-number {
+      font-size: 32px;
+      font-weight: bold;
+      color: #28745d;
+    }
+
+    .panel { margin-top: 20px; }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .toolbar input {
+      max-width: 330px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 13px 10px;
+      border-bottom: 1px solid #edf1ee;
+      font-size: 14px;
+    }
+
+    th {
+      color: #708078;
+      background: #f9fbfa;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 18px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .secondary {
+      background: #edf2ef;
+      color: #52655c;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 30px;
+      color: #89968f;
+    }
+
+    @media (max-width: 700px) {
+      .layout { display: block; }
+      .sidebar {
+        width: 100%;
+        display: flex;
+        gap: 8px;
+        padding: 10px;
+        border-right: 0;
+        border-bottom: 1px solid #e8eeeb;
+      }
+      .nav-btn {
+        width: auto;
+        margin: 0;
+        text-align: center;
+        flex: 1;
+        padding: 10px 6px;
+        font-size: 13px;
+      }
+      .content { padding: 18px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .topbar { padding: 13px 15px; }
+      .topbar h2 { font-size: 17px; }
+    }
+  </style>
 </head>
+
 <body>
 
-<header>
-  <div>
-    <h2>🌿 TCM CLINIC</h2>
-    <p>ณ หทัย สหคลินิก ท่าพระ</p>
-  </div>
-  <button class="logout" id="logout" hidden>ออกจากระบบ</button>
-</header>
+  <!-- LOGIN -->
+  <section id="loginScreen" class="login-screen">
+    <div class="login-box">
+      <div class="brand">
+        <h1>TCM CLINIC</h1>
+        <p>ระบบจัดการคลินิกแพทย์แผนจีน</p>
+      </div>
 
-<main class="container" id="loginArea">
-  <div class="card">
-    <h2 style="text-align:center;color:#245747">เข้าสู่ระบบ</h2>
-    <form id="loginForm">
-      <label>Username</label>
-      <input id="username" required autocomplete="username" placeholder="กรอกชื่อผู้ใช้">
-      <label>Password</label>
-      <input id="password" type="password" required autocomplete="current-password" placeholder="กรอกรหัสผ่าน">
-      <button class="action" id="loginButton" style="width:100%">เข้าสู่ระบบ</button>
-    </form>
-    <div id="message"></div>
-  </div>
-</main>
+      <form id="loginForm">
+        <label for="username">Username</label>
+        <input id="username" required autocomplete="username"
+          placeholder="กรอกชื่อผู้ใช้">
 
-<main class="container" id="dashboard" hidden>
-  <div class="welcome">
-    <h2>ยินดีต้อนรับ <span id="ownerName">Waritz</span></h2>
-    <p class="muted">ภาพรวมคลินิก · ณ หทัย สหคลินิก ท่าพระ</p>
-  </div>
+        <label for="password">Password</label>
+        <input id="password" type="password" required
+          autocomplete="current-password" placeholder="กรอกรหัสผ่าน">
 
-  <div class="cards">
-    <div class="card">
-      <div>👥</div>
-      <div class="number">—</div>
-      <strong>คนไข้ทั้งหมด</strong>
-      <p class="muted">รอเชื่อมข้อมูลจากฐานข้อมูล</p>
+        <button id="loginButton" class="primary full" type="submit">
+          เข้าสู่ระบบ
+        </button>
+
+        <div id="loginMessage" class="message" role="alert"></div>
+      </form>
     </div>
-    <div class="card">
-      <div>📅</div>
-      <div class="number">—</div>
-      <strong>การรักษาวันนี้</strong>
-      <p class="muted">รอเชื่อมข้อมูลจากฐานข้อมูล</p>
+  </section>
+
+  <!-- MAIN APP -->
+  <section id="appScreen" class="app hidden">
+
+    <header class="topbar">
+      <h2>TCM CLINIC</h2>
+      <div class="user-area">
+        <span id="ownerName"></span>
+        <button id="logoutButton" class="logout">ออกจากระบบ</button>
+      </div>
+    </header>
+
+    <div class="layout">
+
+      <aside class="sidebar">
+        <button class="nav-btn active" data-page="dashboard">หน้าหลัก</button>
+        <button class="nav-btn" data-page="patients">รายชื่อคนไข้</button>
+        <button class="nav-btn" data-page="addPatient">เพิ่มคนไข้</button>
+      </aside>
+
+      <main class="content">
+
+        <!-- DASHBOARD -->
+        <section id="dashboardPage">
+          <h1 class="page-title">Dashboard</h1>
+
+          <div class="stats">
+            <div class="stat-card">
+              <p>จำนวนคนไข้ทั้งหมด</p>
+              <div class="stat-number" id="patientCount">0</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>ภาพรวมคลินิก</h3>
+            <p>ระบบจัดการข้อมูลคนไข้ของคลินิก</p>
+          </div>
+        </section>
+
+        <!-- PATIENT LIST -->
+        <section id="patientsPage" class="hidden">
+          <h1 class="page-title">รายชื่อคนไข้</h1>
+
+          <div class="panel">
+            <div class="toolbar">
+              <input id="patientSearch" placeholder="ค้นหาชื่อหรือรหัสคนไข้">
+              <button class="primary" id="goAddPatient">+ เพิ่มคนไข้</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>รหัสคนไข้</th>
+                    <th>ชื่อ-นามสกุล</th>
+                    <th>เพศ</th>
+                    <th>เบอร์โทรศัพท์</th>
+                    <th>วันที่เพิ่ม</th>
+                  </tr>
+                </thead>
+                <tbody id="patientTable">
+                  <tr><td colspan="5" class="empty">กำลังโหลดข้อมูล...</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div id="patientMessage" class="message"></div>
+          </div>
+        </section>
+
+        <!-- ADD PATIENT -->
+        <section id="addPatientPage" class="hidden">
+          <h1 class="page-title">เพิ่มข้อมูลคนไข้</h1>
+
+          <div class="panel">
+            <form id="patientForm">
+
+              <div class="form-grid">
+                <div>
+                  <label for="patientName">ชื่อ-นามสกุล *</label>
+                  <input id="patientName" required placeholder="ชื่อคนไข้">
+                </div>
+
+                <div>
+                  <label for="patientPhone">เบอร์โทรศัพท์</label>
+                  <input id="patientPhone" type="tel" placeholder="เบอร์โทร">
+                </div>
+
+                <div>
+                  <label for="patientBirth">วันเกิด</label>
+                  <input id="patientBirth" type="date">
+                </div>
+
+                <div>
+                  <label for="patientGender">เพศ</label>
+                  <select id="patientGender">
+                    <option value="">ไม่ระบุ</option>
+                    <option value="ชาย">ชาย</option>
+                    <option value="หญิง">หญิง</option>
+                    <option value="อื่น ๆ">อื่น ๆ</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="patientAllergies">ประวัติแพ้ยา/แพ้อาหาร</label>
+                  <textarea id="patientAllergies" rows="3"></textarea>
+                </div>
+
+                <div>
+                  <label for="patientNotes">หมายเหตุ</label>
+                  <textarea id="patientNotes" rows="3"></textarea>
+                </div>
+              </div>
+
+              <div id="addPatientMessage" class="message"></div>
+
+              <div class="form-actions">
+                <button class="primary" id="savePatientButton" type="submit">
+                  บันทึกข้อมูล
+                </button>
+                <button class="secondary" id="cancelAddPatient" type="button">
+                  ยกเลิก
+                </button>
+              </div>
+
+            </form>
+          </div>
+        </section>
+
+      </main>
     </div>
-  </div>
-
-  <h3 style="margin-top:30px">เมนูหลัก</h3>
-  <div class="menu">
-    <button onclick="showPage('patients')">👥 รายชื่อคนไข้<small>ค้นหาและดูข้อมูลคนไข้</small></button>
-    <button onclick="showPage('add')">➕ เพิ่มคนไข้<small>ลงทะเบียนคนไข้ใหม่</small></button>
-    <button onclick="showPage('visits')">📋 ประวัติการรักษา<small>ดูบันทึกการรักษา</small></button>
-    <button onclick="showPage('clinic')">🏥 ข้อมูลคลินิก<small>จัดการข้อมูลคลินิก</small></button>
-  </div>
-
-  <section id="page" hidden></section>
-</main>
-
-<footer>TCM Clinic · Traditional Chinese Medicine</footer>
+  </section>
 
 <script>
+/* =====================================
+   SUPABASE CONFIGURATION
+===================================== */
+
 const SUPABASE_URL = "https://fusyfdzhqkpurswdqvwr.supabase.co";
+
+// ใส่ Publishable Key ของโปรเจกต์ตรงนี้
 const PUBLISHABLE_KEY = "sb_publishable_C-TaK53W8w98Mw5KOy5eSw_iMCEguAF";
 
-
-let currentSession = null;
-
+// Clinic ID ของคลินิก
 const CLINIC_ID = "07506ade-1822-4571-9f0b-7578468d9933";
 
-const loginArea = document.getElementById("loginArea");
-const dashboard = document.getElementById("dashboard");
-const message = document.getElementById("message");
-const loginButton = document.getElementById("loginButton");
+const LOGIN_URL = `${SUPABASE_URL}/functions/v1/tcm-login`;
+const PATIENTS_URL = `${SUPABASE_URL}/functions/v1/tcm-patients`;
 
-async function patientRequest(method, data = {}, search = "") {
-  if (!currentSession?.access_token) {
-    throw new Error("กรุณาเข้าสู่ระบบใหม่");
-  }
+let currentSession = null;
+let currentPatients = [];
 
-  let endpoint =
-    SUPABASE_URL +
-    "/functions/v1/tcm-patients?clinic_id=" +
-    encodeURIComponent(CLINIC_ID);
 
-  if (method === "GET" && search) {
-    endpoint += "&search=" + encodeURIComponent(search);
-  }
+/* =====================================
+   ELEMENTS
+===================================== */
 
-  const options = {
-    method,
-    headers: {
-      "Content-Type": "application/json",
-      "apikey": PUBLISHABLE_KEY,
-      "Authorization": "Bearer " + currentSession.access_token
-    }
-  };
+const loginScreen = document.getElementById("loginScreen");
+const appScreen = document.getElementById("appScreen");
+const loginForm = document.getElementById("loginForm");
+const loginMessage = document.getElementById("loginMessage");
 
-  if (method === "POST") {
-    options.body = JSON.stringify({
-      ...data,
-      clinic_id: CLINIC_ID
-    });
-  }
 
-  const response = await fetch(endpoint, options);
-  const result = await response.json();
+/* =====================================
+   GENERAL HELPERS
+===================================== */
 
-  if (!response.ok || !result.success) {
-    throw new Error(result.error || "ไม่สามารถดำเนินการได้");
-  }
+function showMessage(element, message, isError = true) {
+  element.textContent = message;
+  element.style.color = isError ? "#bd4545" : "#28745d";
+}
 
-  return result;
+function setLoading(button, loading, loadingText, normalText) {
+  button.disabled = loading;
+  button.textContent = loading ? loadingText : normalText;
 }
 
 function escapeHTML(value) {
@@ -152,252 +481,339 @@ function escapeHTML(value) {
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
-    "'": "&#39;"
+    "'": "&#039;"
   })[char]);
 }
 
-async function updateDashboardCount() {
-  try {
-    const result = await patientRequest("GET");
-    const number = document.querySelector(".cards .card .number");
-
-    if (number) {
-      number.textContent = result.count;
-    }
-  } catch (error) {
-    console.error("Dashboard count:", error);
-  }
+function formatDate(value) {
+  if (!value) return "-";
+  return new Date(value).toLocaleDateString("th-TH");
 }
 
-document.getElementById("loginForm").addEventListener("submit", async function(e) {
-  e.preventDefault();
 
-  message.textContent = "";
-  loginButton.disabled = true;
-  loginButton.textContent = "กำลังเข้าสู่ระบบ...";
+/* =====================================
+   LOGIN
+===================================== */
+
+loginForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  loginMessage.textContent = "";
+
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value;
+  const button = document.getElementById("loginButton");
+
+  if (!PUBLISHABLE_KEY || PUBLISHABLE_KEY === "ใส่_PUBLISHABLE_KEY_ของเธอตรงนี้") {
+    showMessage(loginMessage, "กรุณาใส่ Publishable Key ในโค้ดก่อน");
+    return;
+  }
+
+  setLoading(button, true, "กำลังเข้าสู่ระบบ...", "เข้าสู่ระบบ");
 
   try {
-    const response = await fetch(
-      SUPABASE_URL + "/functions/v1/tcm-login",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": PUBLISHABLE_KEY
-        },
-        body: JSON.stringify({
-          username: document.getElementById("username").value.trim(),
-          password: document.getElementById("password").value
-        })
-      }
-    );
+    const response = await fetch(LOGIN_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": PUBLISHABLE_KEY
+      },
+      body: JSON.stringify({ username, password })
+    });
 
     const result = await response.json();
 
     if (!response.ok || !result.success || !result.session) {
-      throw new Error(result.error || "เข้าสู่ระบบไม่สำเร็จ");
+      throw new Error(result.error || "Username หรือ Password ไม่ถูกต้อง");
     }
 
     currentSession = result.session;
 
-    document.getElementById("ownerName").textContent = result.username;
-    loginArea.hidden = true;
-    dashboard.hidden = false;
-    document.getElementById("logout").hidden = false;
+    document.getElementById("ownerName").textContent =
+      result.username || username;
 
-    await updateDashboardCount();
+    loginScreen.classList.add("hidden");
+    appScreen.classList.remove("hidden");
+
+    loginForm.reset();
+
+    await loadPatients();
+
+    showPage("dashboard");
 
   } catch (error) {
-    message.textContent = error.message;
+    showMessage(loginMessage, error.message || "เข้าสู่ระบบไม่สำเร็จ");
   } finally {
-    loginButton.disabled = false;
-    loginButton.textContent = "เข้าสู่ระบบ";
+    setLoading(button, false, "กำลังเข้าสู่ระบบ...", "เข้าสู่ระบบ");
   }
 });
 
-function showPage(type) {
-  const page = document.getElementById("page");
-  page.hidden = false;
 
-  if (type === "patients") {
-    renderPatients();
-    return;
+/* =====================================
+   PATIENT API
+===================================== */
+
+async function patientRequest(method = "GET", options = {}) {
+  if (!currentSession?.access_token) {
+    throw new Error("Session หมดอายุ กรุณาเข้าสู่ระบบใหม่");
   }
 
-  if (type === "add") {
-    renderAddPatient();
-    return;
+  const url = new URL(PATIENTS_URL);
+
+  url.searchParams.set("clinic_id", CLINIC_ID);
+
+  if (options.search) {
+    url.searchParams.set("search", options.search);
   }
 
-  const pages = {
-    visits: ["ประวัติการรักษา", "ส่วนนี้จะเชื่อมกับประวัติการรักษาในขั้นตอนถัดไป"],
-    clinic: ["ข้อมูลคลินิก", "ส่วนจัดการข้อมูลคลินิกจะพัฒนาในขั้นตอนถัดไป"]
+  if (options.id) {
+    url.searchParams.set("id", options.id);
+  }
+
+  const headers = {
+    "Content-Type": "application/json",
+    "apikey": PUBLISHABLE_KEY,
+    "Authorization": `Bearer ${currentSession.access_token}`
   };
 
-  page.innerHTML = `
-    <h3>${pages[type][0]}</h3>
-    <p>${pages[type][1]}</p>
-    <button class="action" onclick="closePage()">กลับหน้าภาพรวม</button>
-  `;
-
-  page.scrollIntoView({ behavior: "smooth" });
-}
-
-async function renderPatients(search = "") {
-  const page = document.getElementById("page");
-
-  page.hidden = false;
-  page.innerHTML = `
-    <h3>👥 รายชื่อคนไข้</h3>
-    <input id="patientSearch" placeholder="ค้นหารหัส ชื่อ หรือเบอร์โทร">
-    <button class="action" onclick="showPage('add')">+ เพิ่มคนไข้</button>
-    <p id="patientMessage">กำลังโหลดข้อมูล...</p>
-    <div style="overflow-x:auto">
-      <table style="width:100%;border-collapse:collapse;margin-top:15px">
-        <thead>
-          <tr style="background:#edf5ef;text-align:left">
-            <th style="padding:10px">รหัส</th>
-            <th style="padding:10px">ชื่อ-นามสกุล</th>
-            <th style="padding:10px">เบอร์โทร</th>
-            <th style="padding:10px">เพศ</th>
-          </tr>
-        </thead>
-        <tbody id="patientRows"></tbody>
-      </table>
-    </div>
-    <button class="action" style="margin-top:18px" onclick="closePage()">กลับหน้าภาพรวม</button>
-  `;
-
-  const searchInput = document.getElementById("patientSearch");
-  searchInput.value = search;
-
-  searchInput.addEventListener("input", function() {
-    renderPatients(this.value);
+  const response = await fetch(url.toString(), {
+    method,
+    headers,
+    ...(options.body ? {
+      body: JSON.stringify(options.body)
+    } : {})
   });
 
-  try {
-    const result = await patientRequest("GET", {}, search);
-    const rows = document.getElementById("patientRows");
+  const result = await response.json().catch(() => ({}));
 
-    if (!result.patients.length) {
-      document.getElementById("patientMessage").textContent =
-        "ยังไม่มีข้อมูลคนไข้";
+  if (!response.ok) {
+    throw new Error(result.error || result.message || "ไม่สามารถเชื่อมต่อข้อมูลคนไข้ได้");
+  }
+
+  return result;
+}
+
+
+/* =====================================
+   LOAD PATIENTS
+===================================== */
+
+async function loadPatients(search = "") {
+  const table = document.getElementById("patientTable");
+
+  table.innerHTML =
+    '<tr><td colspan="5" class="empty">กำลังโหลดข้อมูล...</td></tr>';
+
+  try {
+    const result = await patientRequest("GET", { search });
+
+    const patients = Array.isArray(result)
+      ? result
+      : Array.isArray(result.data)
+        ? result.data
+        : Array.isArray(result.patients)
+          ? result.patients
+          : [];
+
+    currentPatients = patients;
+
+    renderPatients(patients);
+
+    document.getElementById("patientCount").textContent =
+      currentPatients.length;
+
+    showMessage(
+      document.getElementById("patientMessage"),
+      "",
+      false
+    );
+
+  } catch (error) {
+    table.innerHTML =
+      '<tr><td colspan="5" class="empty">โหลดข้อมูลไม่สำเร็จ</td></tr>';
+
+    showMessage(
+      document.getElementById("patientMessage"),
+      error.message
+    );
+  }
+}
+
+
+/* =====================================
+   RENDER PATIENT TABLE
+===================================== */
+
+function renderPatients(patients) {
+  const table = document.getElementById("patientTable");
+
+  if (!patients.length) {
+    table.innerHTML =
+      '<tr><td colspan="5" class="empty">ยังไม่มีข้อมูลคนไข้</td></tr>';
+    return;
+  }
+
+  table.innerHTML = patients.map(patient => `
+    <tr>
+      <td>${escapeHTML(patient.patient_code)}</td>
+      <td>${escapeHTML(patient.full_name)}</td>
+      <td>${escapeHTML(patient.gender || "-")}</td>
+      <td>${escapeHTML(patient.phone || "-")}</td>
+      <td>${formatDate(patient.created_at)}</td>
+    </tr>
+  `).join("");
+}
+
+
+/* =====================================
+   ADD PATIENT
+===================================== */
+
+document.getElementById("patientForm")
+  .addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const message = document.getElementById("addPatientMessage");
+    const button = document.getElementById("savePatientButton");
+
+    showMessage(message, "", false);
+
+    const fullName = document.getElementById("patientName").value.trim();
+
+    if (!fullName) {
+      showMessage(message, "กรุณากรอกชื่อคนไข้");
       return;
     }
 
-    document.getElementById("patientMessage").textContent =
-      "พบคนไข้ " + result.count + " คน";
+    const now = new Date();
+    const datePart = [
+      now.getFullYear(),
+      String(now.getMonth() + 1).padStart(2, "0"),
+      String(now.getDate()).padStart(2, "0")
+    ].join("");
 
-    rows.innerHTML = result.patients.map(patient => `
-      <tr style="border-bottom:1px solid #eee">
-        <td style="padding:10px">${escapeHTML(patient.patient_code)}</td>
-        <td style="padding:10px">${escapeHTML(patient.full_name)}</td>
-        <td style="padding:10px">${escapeHTML(patient.phone || "-")}</td>
-        <td style="padding:10px">${escapeHTML(patient.gender || "-")}</td>
-      </tr>
-    `).join("");
+    const patientCode =
+      "PT-" + datePart + "-" + Math.random().toString(36).slice(2, 7).toUpperCase();
 
-  } catch (error) {
-    document.getElementById("patientMessage").textContent =
-      "โหลดข้อมูลไม่สำเร็จ: " + error.message;
-  }
+    const patientData = {
+      clinic_id: CLINIC_ID,
+      patient_code: patientCode,
+      full_name: fullName,
+      phone: document.getElementById("patientPhone").value.trim() || null,
+      birth_date: document.getElementById("patientBirth").value || null,
+      gender: document.getElementById("patientGender").value || null,
+      allergies: document.getElementById("patientAllergies").value.trim() || null,
+      notes: document.getElementById("patientNotes").value.trim() || null
+    };
 
-  page.scrollIntoView({ behavior: "smooth" });
-}
+    setLoading(button, true, "กำลังบันทึก...", "บันทึกข้อมูล");
 
-function renderAddPatient() {
-  const page = document.getElementById("page");
+    try {
+      await patientRequest("POST", { body: patientData });
 
-  page.hidden = false;
-  page.innerHTML = `
-    <h3>➕ เพิ่มคนไข้ใหม่</h3>
+      showMessage(message, "บันทึกข้อมูลคนไข้เรียบร้อยแล้ว", false);
 
-    <form id="addPatientForm">
-      <label>รหัสคนไข้ *</label>
-      <input id="newCode" required placeholder="เช่น PT0001">
+      document.getElementById("patientForm").reset();
 
-      <label>ชื่อ-นามสกุล *</label>
-      <input id="newName" required>
+      await loadPatients();
 
-      <label>วันเกิด</label>
-      <input id="newBirth" type="date">
+      setTimeout(() => showPage("patients"), 700);
 
-      <label>เบอร์โทรศัพท์</label>
-      <input id="newPhone" type="tel">
-
-      <label>เพศ</label>
-      <select id="newGender">
-        <option value="">ไม่ระบุ</option>
-        <option value="ชาย">ชาย</option>
-        <option value="หญิง">หญิง</option>
-        <option value="อื่นๆ">อื่นๆ</option>
-      </select>
-
-      <label>ประวัติแพ้ยา</label>
-      <textarea id="newAllergies" rows="3"></textarea>
-
-      <label>หมายเหตุ</label>
-      <textarea id="newNotes" rows="3"></textarea>
-
-      <p id="addMessage"></p>
-
-      <button class="action" id="savePatientButton" type="submit">
-        บันทึกคนไข้
-      </button>
-      <button type="button" onclick="showPage('patients')"
-        style="padding:11px;border:0;background:#eee;border-radius:8px">
-        ยกเลิก
-      </button>
-    </form>
-  `;
-
-  document.getElementById("addPatientForm").addEventListener(
-    "submit",
-    async function(e) {
-      e.preventDefault();
-
-      const button = document.getElementById("savePatientButton");
-      const status = document.getElementById("addMessage");
-
-      button.disabled = true;
-      button.textContent = "กำลังบันทึก...";
-
-      try {
-        await patientRequest("POST", {
-          patient_code: document.getElementById("newCode").value.trim(),
-          full_name: document.getElementById("newName").value.trim(),
-          birth_date: document.getElementById("newBirth").value || null,
-          phone: document.getElementById("newPhone").value.trim(),
-          gender: document.getElementById("newGender").value,
-          allergies: document.getElementById("newAllergies").value.trim(),
-          notes: document.getElementById("newNotes").value.trim()
-        });
-
-        alert("บันทึกข้อมูลคนไข้สำเร็จ");
-        await updateDashboardCount();
-        renderPatients();
-
-      } catch (error) {
-        status.textContent = "บันทึกไม่สำเร็จ: " + error.message;
-      } finally {
-        button.disabled = false;
-        button.textContent = "บันทึกคนไข้";
-      }
+    } catch (error) {
+      showMessage(message, error.message || "บันทึกข้อมูลไม่สำเร็จ");
+    } finally {
+      setLoading(button, false, "กำลังบันทึก...", "บันทึกข้อมูล");
     }
-  );
-
-  page.scrollIntoView({ behavior: "smooth" });
-}
-
-function closePage() {
-  document.getElementById("page").hidden = true;
-}
-
-document.getElementById("logout").addEventListener("click", function() {
-  currentSession = null;
-  dashboard.hidden = true;
-  loginArea.hidden = false;
-  document.getElementById("logout").hidden = true;
-  document.getElementById("loginForm").reset();
-  message.textContent = "";
 });
+
+
+/* =====================================
+   NAVIGATION
+===================================== */
+
+function showPage(page) {
+  const pages = {
+    dashboard: "dashboardPage",
+    patients: "patientsPage",
+    addPatient: "addPatientPage"
+  };
+
+  Object.values(pages).forEach(id => {
+    document.getElementById(id).classList.add("hidden");
+  });
+
+  document.getElementById(pages[page]).classList.remove("hidden");
+
+  document.querySelectorAll(".nav-btn").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === page);
+  });
+
+  if (page === "patients") {
+    loadPatients();
+  }
+}
+
+document.querySelectorAll(".nav-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    showPage(button.dataset.page);
+  });
+});
+
+document.getElementById("goAddPatient").addEventListener("click", () => {
+  showPage("addPatient");
+});
+
+document.getElementById("cancelAddPatient").addEventListener("click", () => {
+  document.getElementById("patientForm").reset();
+  showPage("patients");
+});
+
+
+/* =====================================
+   SEARCH
+===================================== */
+
+let searchTimer = null;
+
+document.getElementById("patientSearch")
+  .addEventListener("input", function() {
+
+    const search = this.value.trim();
+
+    clearTimeout(searchTimer);
+
+    searchTimer = setTimeout(() => {
+      loadPatients(search);
+    }, 400);
+});
+
+
+/* =====================================
+   LOGOUT
+===================================== */
+
+document.getElementById("logoutButton")
+  .addEventListener("click", function() {
+
+    currentSession = null;
+    currentPatients = [];
+
+    appScreen.classList.add("hidden");
+    loginScreen.classList.remove("hidden");
+
+    document.getElementById("ownerName").textContent = "";
+    document.getElementById("patientCount").textContent = "0";
+    document.getElementById("patientSearch").value = "";
+
+    loginForm.reset();
+    loginMessage.textContent = "";
+    document.getElementById("patientMessage").textContent = "";
+
+    showPage("dashboard");
+});
+
+</script>
+
+</body>
+</html>
