@@ -358,7 +358,7 @@ th{background:#f7faf8;color:#61736a}
       </div>
     </section>
 
-    <section id="clinicPage" class="hidden">
+    <section id="clinicPage" class="hidden">   <div class="page-heading">     <h2>ข้อมูลคลินิก</h2>     <button class="back-button" data-back>← กลับหน้าหลัก</button>   </div>    <div class="panel">     <form id="clinicForm">       <div class="form-grid">         <div>           <label for="clinicName">ชื่อคลินิก *</label>           <input id="clinicName" required>         </div>          <div>           <label for="clinicPhone">เบอร์โทรศัพท์</label>           <input id="clinicPhone" type="tel">         </div>          <div>           <label for="clinicLicense">เลขที่ใบอนุญาต</label>           <input id="clinicLicense">         </div>          <div>           <label for="clinicAddress">ที่อยู่คลินิก</label>           <textarea id="clinicAddress" rows="3"></textarea>         </div>       </div>        <div id="clinicMessage" class="message"></div>        <div class="form-actions">         <button id="saveClinicButton" class="primary" type="submit">           บันทึกข้อมูลคลินิก         </button>       </div>     </form>   </div> </section>
       <div class="page-heading">
         <h2>ข้อมูลคลินิก</h2>
         <button class="back-button" data-back>← กลับหน้าหลัก</button>
@@ -545,6 +545,100 @@ function extractPatients(result) {
 
 /* ===== DASHBOARD ===== */
 
+  /* ===== CLINIC INFORMATION ===== */
+
+const CLINICS_URL = `${SUPABASE_URL}/rest/v1/clinics`;
+
+async function clinicRequest(method = "GET", body = null) {
+  if (!currentSession?.access_token) {
+    throw new Error("กรุณาเข้าสู่ระบบใหม่");
+  }
+
+  const url = new URL(CLINICS_URL);
+  url.searchParams.set("id", `eq.${CLINIC_ID}`);
+  url.searchParams.set(
+    "select",
+    "id,clinic_name,clinic_address,clinic_phone,license_number,updated_at"
+  );
+
+  const response = await fetch(url.toString(), {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": PUBLISHABLE_KEY,
+      "Authorization": `Bearer ${currentSession.access_token}`,
+      ...(method === "PATCH"
+        ? {"Prefer": "return=representation"}
+        : {})
+    },
+    ...(body ? {body: JSON.stringify(body)} : {})
+  });
+
+  const result = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(
+      result.message || result.error || "ไม่สามารถบันทึกข้อมูลได้"
+    );
+  }
+
+  return result;
+}
+
+async function loadClinic() {
+  message("clinicMessage", "กำลังโหลดข้อมูล...", false);
+
+  try {
+    const result = await clinicRequest("GET");
+
+    if (!Array.isArray(result) || result.length === 0) {
+      throw new Error("ไม่พบข้อมูลคลินิกในฐานข้อมูล");
+    }
+
+    const clinic = result[0];
+
+    $("clinicName").value = clinic.clinic_name || "";
+    $("clinicAddress").value = clinic.clinic_address || "";
+    $("clinicPhone").value = clinic.clinic_phone || "";
+    $("clinicLicense").value = clinic.license_number || "";
+
+    message("clinicMessage", "โหลดข้อมูลเรียบร้อยแล้ว", false);
+
+  } catch (error) {
+    message("clinicMessage", error.message);
+  }
+}
+
+$("clinicForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = $("saveClinicButton");
+  button.disabled = true;
+  button.textContent = "กำลังบันทึก...";
+
+  try {
+    const result = await clinicRequest("PATCH", {
+      clinic_name: $("clinicName").value.trim(),
+      clinic_address: $("clinicAddress").value.trim() || null,
+      clinic_phone: $("clinicPhone").value.trim() || null,
+      license_number: $("clinicLicense").value.trim() || null,
+      updated_at: new Date().toISOString()
+    });
+
+    if (!Array.isArray(result) || result.length === 0) {
+      throw new Error("ไม่พบข้อมูลคลินิกที่สามารถแก้ไขได้");
+    }
+
+    message("clinicMessage", "บันทึกข้อมูลคลินิกเรียบร้อยแล้ว", false);
+
+  } catch (error) {
+    message("clinicMessage", error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "บันทึกข้อมูลคลินิก";
+  }
+});
+  
 async function loadDashboard() {
   try {
     const result = await patientRequest("GET");
