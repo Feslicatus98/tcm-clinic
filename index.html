@@ -3,111 +3,169 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TCM Clinic | เข้าสู่ระบบ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TCM Clinic</title>
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;min-height:100vh;display:flex;align-items:center;
-  justify-content:center;padding:20px;
-  font-family:Arial,sans-serif;
-  background:linear-gradient(135deg,#173f38,#789b82);
-}
-.login{
-  background:white;width:100%;max-width:420px;
-  padding:38px;border-radius:20px;
-  box-shadow:0 15px 45px #0002;
-}
-.logo{text-align:center;font-size:42px}
-h1{text-align:center;color:#173f38;margin:12px 0 5px}
-.sub{text-align:center;color:#777;margin-bottom:30px}
-label{display:block;margin:16px 0 7px;color:#344b42}
-input{
-  width:100%;padding:14px;border:1px solid #ddd;
-  border-radius:9px;font-size:16px;
-}
-button{
-  width:100%;padding:14px;border:0;border-radius:9px;
-  background:#245b4b;color:white;font-size:16px;
-  cursor:pointer;margin-top:22px;
-}
-button:disabled{opacity:.6}
-#message{margin-top:15px;text-align:center;color:#b42318}
-.footer{text-align:center;color:#888;font-size:12px;margin-top:25px}
+body{margin:0;background:#f4f7f5;color:#263b32;font-family:Arial,sans-serif}
+header{background:#245747;color:white;padding:18px 24px;display:flex;align-items:center;justify-content:space-between}
+header h2{margin:0;font-size:22px}
+header p{margin:5px 0 0;color:#dcebe4;font-size:13px}
+button{cursor:pointer;font-family:inherit}
+.logout{background:#ffffff20;color:white;border:1px solid #ffffff70;border-radius:8px;padding:9px 13px}
+.container{max-width:1100px;margin:28px auto;padding:0 18px}
+.welcome{margin-bottom:24px}
+.welcome h2{margin:0 0 7px}
+.muted{color:#77847d;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.card{background:white;border-radius:13px;padding:22px;box-shadow:0 2px 12px #00000008}
+.number{font-size:30px;font-weight:bold;color:#245747;margin:10px 0 4px}
+.menu{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:15px}
+.menu button{background:white;border:1px solid #e4eae5;border-radius:12px;padding:20px;text-align:left;color:#245747;font-size:16px}
+.menu button:hover{background:#edf5ef}
+.menu small{display:block;color:#77847d;margin-top:7px}
+#page{background:white;border-radius:13px;padding:24px;margin-top:22px}
+.action{background:#245747;color:white;border:0;border-radius:8px;padding:11px 17px}
+#loginArea{max-width:420px;margin:45px auto}
+input{width:100%;padding:13px;border:1px solid #ddd;border-radius:8px;margin:8px 0 17px;font-size:16px}
+#message{color:#b42318;margin-top:12px}
+footer{text-align:center;color:#929b95;font-size:12px;padding:30px}
+[hidden]{display:none!important}
+@media(max-width:550px){.cards,.menu{grid-template-columns:1fr}header{padding:15px}.container{margin-top:20px}}
 </style>
 </head>
 <body>
-<div class="login">
-  <div class="logo">🌿</div>
-  <h1>TCM CLINIC</h1>
-  <div class="sub">ระบบบริหารคลินิกแพทย์แผนจีน</div>
 
-  <form id="loginForm">
-    <label for="username">Username</label>
-    <input id="username" autocomplete="username"
-      placeholder="กรอกชื่อผู้ใช้" required>
+<header>
+  <div>
+    <h2>🌿 TCM CLINIC</h2>
+    <p>ณ หทัย สหคลินิก ท่าพระ</p>
+  </div>
+  <button class="logout" id="logout" hidden>ออกจากระบบ</button>
+</header>
 
-    <label for="password">Password</label>
-    <input id="password" type="password"
-      autocomplete="current-password"
-      placeholder="กรอกรหัสผ่าน" required>
+<main class="container" id="loginArea">
+  <div class="card">
+    <h2 style="text-align:center;color:#245747">เข้าสู่ระบบ</h2>
+    <form id="loginForm">
+      <label>Username</label>
+      <input id="username" required autocomplete="username" placeholder="กรอกชื่อผู้ใช้">
+      <label>Password</label>
+      <input id="password" type="password" required autocomplete="current-password" placeholder="กรอกรหัสผ่าน">
+      <button class="action" id="loginButton" style="width:100%">เข้าสู่ระบบ</button>
+    </form>
+    <div id="message"></div>
+  </div>
+</main>
 
-    <button id="loginButton" type="submit">เข้าสู่ระบบ</button>
-  </form>
+<main class="container" id="dashboard" hidden>
+  <div class="welcome">
+    <h2>ยินดีต้อนรับ <span id="ownerName">Waritz</span></h2>
+    <p class="muted">ภาพรวมคลินิก · ณ หทัย สหคลินิก ท่าพระ</p>
+  </div>
 
-  <div id="message" role="alert"></div>
-  <div class="footer">ณ หทัย สหคลินิก ท่าพระ</div>
-</div>
+  <div class="cards">
+    <div class="card">
+      <div>👥</div>
+      <div class="number">—</div>
+      <strong>คนไข้ทั้งหมด</strong>
+      <p class="muted">รอเชื่อมข้อมูลจากฐานข้อมูล</p>
+    </div>
+    <div class="card">
+      <div>📅</div>
+      <div class="number">—</div>
+      <strong>การรักษาวันนี้</strong>
+      <p class="muted">รอเชื่อมข้อมูลจากฐานข้อมูล</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:30px">เมนูหลัก</h3>
+  <div class="menu">
+    <button onclick="showPage('patients')">👥 รายชื่อคนไข้<small>ค้นหาและดูข้อมูลคนไข้</small></button>
+    <button onclick="showPage('add')">➕ เพิ่มคนไข้<small>ลงทะเบียนคนไข้ใหม่</small></button>
+    <button onclick="showPage('visits')">📋 ประวัติการรักษา<small>ดูบันทึกการรักษา</small></button>
+    <button onclick="showPage('clinic')">🏥 ข้อมูลคลินิก<small>จัดการข้อมูลคลินิก</small></button>
+  </div>
+
+  <section id="page" hidden></section>
+</main>
+
+<footer>TCM Clinic · Traditional Chinese Medicine</footer>
 
 <script>
-const SUPABASE_URL =
-  "https://fusyfdzhqkpurswdqvwr.supabase.co";
-
+const SUPABASE_URL = "https://fusyfdzhqkpurswdqvwr.supabase.co";
 const PUBLISHABLE_KEY = "sb_publishable_C-TaK53W8w98Mw5KOy5eSw_iMCEguAF";
 
-document.getElementById("loginForm").addEventListener("submit",
-async function(event){
-  event.preventDefault();
+let currentSession = null;
 
-  const button = document.getElementById("loginButton");
-  const message = document.getElementById("message");
-  button.disabled = true;
-  button.textContent = "กำลังเข้าสู่ระบบ...";
+const loginArea = document.getElementById("loginArea");
+const dashboard = document.getElementById("dashboard");
+const message = document.getElementById("message");
+const loginButton = document.getElementById("loginButton");
+
+document.getElementById("loginForm").addEventListener("submit", async function(e){
+  e.preventDefault();
   message.textContent = "";
+  loginButton.disabled = true;
+  loginButton.textContent = "กำลังเข้าสู่ระบบ...";
 
   try {
-    const response = await fetch(
-      SUPABASE_URL + "/functions/v1/tcm-login",
-      {
-        method:"POST",
-        headers:{
-          "Content-Type":"application/json",
-          "apikey":PUBLISHABLE_KEY
-        },
-        body:JSON.stringify({
-          username:document.getElementById("username").value,
-          password:document.getElementById("password").value
-        })
-      }
-    );
+    const response = await fetch(SUPABASE_URL + "/functions/v1/tcm-login", {
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "apikey":PUBLISHABLE_KEY
+      },
+      body:JSON.stringify({
+        username:document.getElementById("username").value.trim(),
+        password:document.getElementById("password").value
+      })
+    });
 
     const result = await response.json();
 
-    if(!response.ok || !result.success){
+    if(!response.ok || !result.success || !result.session){
       throw new Error(result.error || "เข้าสู่ระบบไม่สำเร็จ");
     }
 
-    message.style.color = "#16834a";
-    message.textContent = "เข้าสู่ระบบสำเร็จ";
+    currentSession = result.session;
+    document.getElementById("ownerName").textContent = result.username;
+    loginArea.hidden = true;
+    dashboard.hidden = false;
+    document.getElementById("logout").hidden = false;
 
-    // ยังไม่เก็บ Token ใน Browser จนกว่าจะเตรียมระบบ Session อย่างปลอดภัย
   } catch(error) {
-    message.style.color = "#b42318";
     message.textContent = error.message;
   } finally {
-    button.disabled = false;
-    button.textContent = "เข้าสู่ระบบ";
+    loginButton.disabled = false;
+    loginButton.textContent = "เข้าสู่ระบบ";
   }
+});
+
+function showPage(type){
+  const pages = {
+    patients:["รายชื่อคนไข้","ส่วนนี้จะเชื่อมกับทะเบียนคนไข้ใน Supabase"],
+    add:["เพิ่มคนไข้","แบบฟอร์มลงทะเบียนคนไข้จะสร้างในขั้นตอนถัดไป"],
+    visits:["ประวัติการรักษา","ส่วนนี้จะเชื่อมกับประวัติการรักษาใน Supabase"],
+    clinic:["ข้อมูลคลินิก","ส่วนจัดการคลินิกจะพัฒนาในขั้นตอนถัดไป"]
+  };
+  const page = document.getElementById("page");
+  page.innerHTML = "<h3>"+pages[type][0]+"</h3><p>"+pages[type][1]+"</p><button class='action' onclick='closePage()'>กลับหน้าภาพรวม</button>";
+  page.hidden = false;
+  page.scrollIntoView({behavior:"smooth"});
+}
+
+function closePage(){
+  document.getElementById("page").hidden = true;
+}
+
+document.getElementById("logout").addEventListener("click",function(){
+  currentSession = null;
+  dashboard.hidden = true;
+  loginArea.hidden = false;
+  document.getElementById("logout").hidden = true;
+  document.getElementById("loginForm").reset();
+  message.textContent = "";
 });
 </script>
 </body>
