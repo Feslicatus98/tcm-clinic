@@ -604,6 +604,12 @@ async function patientRequest(method = "GET", options = {}) {
     url.searchParams.set("search", options.search);
   }
 
+  // DELETE: ส่ง id ทั้งใน query string และ body เพื่อให้ตรงกับตัวอ่านค่า
+  // ของ Edge Function ได้ทั้งสองรูปแบบ
+  if (method === "DELETE" && options.body?.id) {
+    url.searchParams.set("id", options.body.id);
+  }
+
   const response = await fetch(url.toString(), {
     method,
     headers: {
