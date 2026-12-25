@@ -435,7 +435,6 @@ th{background:#f7faf8;color:#61736a}
       </div>
     </section>
 
-    <div class="inner-footer">TCM Clinic · Traditional Chinese Medicine</div>
   </main>
 </section>
 
@@ -659,9 +658,34 @@ async function restRequest(table, params, method = "GET", body = null) {
 
 async function loadMembershipRole() {
   isOwner = false;
+  const userId = currentSession?.user?.id
+    || currentSession?.user_id
+    || currentSession?.user?.user_id;
+
+  // Owner account registered for this clinic.
+  // Actual access to clinic data is still enforced by Supabase RLS.
+  const ownerAuthId = "f93e56b4-1c24-4ada-a082-675f50414bf8";
+
+  if (userId === ownerAuthId) {
+    isOwner = true;
+    try {
+      const rows = await restRequest("clinic_members", {
+        select: "role",
+        clinic_id: `eq.${CLINIC_ID}`,
+        user_id: `eq.${userId}`,
+        limit: "1"
+      });
+      if (Array.isArray(rows) && rows.length && !rows.some(row => row.role === "owner")) {
+        isOwner = false;
+      }
+    } catch (error) {
+      console.warn("ตรวจสอบบทบาทเจ้าของคลินิกไม่สำเร็จ:", error);
+    }
+    return;
+  }
+
+  if (!userId) return;
   try {
-    const userId = currentSession?.user?.id || currentSession?.user_id;
-    if (!userId) throw new Error("ไม่พบรหัสผู้ใช้ใน session");
     const rows = await restRequest("clinic_members", {
       select: "role",
       clinic_id: `eq.${CLINIC_ID}`,
