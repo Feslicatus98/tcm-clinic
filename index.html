@@ -182,6 +182,35 @@ th{background:#f7faf8;color:#61736a}
   .form-grid{grid-template-columns:1fr}
   .summary-card{min-height:145px}
 }
+
+/* Dashboard layout inspired by the supplied reference */
+body{background:#fbfcfb;color:#263b34}
+main{max-width:1180px;margin:0 auto;padding:22px 24px 34px}
+#dashboardPage{background:#fff;border:1px solid #e4e9e5;border-radius:18px;padding:20px 22px;box-shadow:0 2px 10px #173d3008}
+.welcome-title{font-size:21px;margin:0 0 5px}
+.subtitle{font-size:12px;letter-spacing:.35px;margin-bottom:18px}
+.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.summary-card{min-height:112px;border:0;border-radius:13px;padding:14px 16px}
+.summary-icon{font-size:17px;margin-bottom:8px}
+.summary-number{font-size:25px;margin-bottom:5px}
+.summary-card h3{font-size:13px;margin:0}
+.summary-card p{display:none}
+.metric-blue{background:#e7f0fa;color:#285b83}
+.metric-green{background:#e7f2eb;color:#28634d}
+.metric-purple{background:#f3eaf4;color:#80517e}
+.metric-orange{background:#fff1df;color:#966326}
+.metric-blue .summary-number{color:#285b83}.metric-green .summary-number{color:#28634d}
+.metric-purple .summary-number{color:#80517e}.metric-orange .summary-number{color:#966326}
+.section-title{font-size:16px;margin:22px 0 12px}
+.menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.menu-card{min-height:48px;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid #e0e5e1;color:#263b34}
+.menu-card strong{font-size:14px}.menu-card p{display:none}
+#dashboardPage .clinic-summary{margin-top:20px;padding:0;border:0;background:transparent;font-size:12px}
+#dashboardPage .footer{margin-top:12px;text-align:left}
+.muted-meta{color:#78857e;font-size:14px;margin:5px 0 18px}
+.readonly-note{font-size:13px;color:#78857e;background:#f7faf8;padding:10px 12px;border-radius:8px}
+@media(max-width:650px){main{padding:15px 12px 25px}#dashboardPage{padding:16px 14px}.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.menu-grid{grid-template-columns:1fr}.summary-card{min-height:100px}}
+
 </style>
 </head>
 
@@ -227,51 +256,40 @@ th{background:#f7faf8;color:#61736a}
 
     <!-- DASHBOARD -->
     <section id="dashboardPage">
-      <h2 class="welcome-title">
-        ยินดีต้อนรับ <span id="ownerName">ผู้ใช้งาน</span>
-      </h2>
-      <div class="subtitle">
-        ภาพรวมคลินิก · ณ หทัย สหคลินิก ท่าพระ
-      </div>
+      <h2 class="welcome-title">ระบบจัดการข้อมูลคนไข้</h2>
+      <div class="subtitle">PATIENT MANAGEMENT SYSTEM · TCM CLINIC</div>
 
       <div class="summary-grid">
-        <div class="summary-card">
+        <div class="summary-card metric-blue">
           <div class="summary-icon">👥</div>
           <div class="summary-number" id="patientCount">—</div>
           <h3>คนไข้ทั้งหมด</h3>
-          <p id="patientSummary">กำลังโหลดข้อมูลจากฐานข้อมูล</p>
         </div>
-
-        <div class="summary-card">
+        <div class="summary-card metric-green">
           <div class="summary-icon">🗓️</div>
           <div class="summary-number" id="todayCount">—</div>
-          <h3>การรักษาวันนี้</h3>
-          <p>รอเชื่อมข้อมูลจากฐานข้อมูล</p>
+          <h3>เข้ารับบริการวันนี้</h3>
+        </div>
+        <div class="summary-card metric-purple">
+          <div class="summary-icon">▣</div>
+          <div class="summary-number" id="activeCourseCount">—</div>
+          <h3>คอร์สที่กำลังใช้งาน</h3>
+        </div>
+        <div class="summary-card metric-orange">
+          <div class="summary-icon">▧</div>
+          <div class="summary-number" id="allVisitCount">—</div>
+          <h3>ครั้งที่รักษาทั้งหมด</h3>
         </div>
       </div>
 
       <h3 class="section-title">เมนูหลัก</h3>
-
       <div class="menu-grid">
-        <button class="menu-card" data-page="patientsPage">
-          <strong><span class="menu-icon">👥</span>รายชื่อคนไข้</strong>
-          <p>ค้นหาและดูข้อมูลคนไข้</p>
-        </button>
-
-        <button class="menu-card" data-page="addPatientPage">
-          <strong><span class="menu-icon">➕</span>เพิ่มคนไข้</strong>
-          <p>ลงทะเบียนคนไข้ใหม่</p>
-        </button>
-
-        <button class="menu-card" data-page="historyPage">
-          <strong><span class="menu-icon">📋</span>ประวัติการรักษา</strong>
-          <p>ดูบันทึกการรักษา</p>
-        </button>
-
-        <button class="menu-card" data-page="monthlyPage">
-          <strong><span class="menu-icon">📊</span>สรุปยอดประจำเดือน</strong>
-          <p>ดูจำนวนคนไข้ การรักษา และรายได้</p>
-        </button>
+        <button class="menu-card" data-page="addPatientPage"><strong>♙ เพิ่มคนไข้ใหม่</strong></button>
+        <button class="menu-card" data-page="patientsPage"><strong>⌕ ค้นหาคนไข้</strong></button>
+        <button class="menu-card" data-page="historyPage"><strong>▤ ประวัติการรักษา</strong></button>
+        <button class="menu-card" data-page="coursesPage"><strong>◇ จัดการคอร์ส</strong></button>
+        <button class="menu-card" data-page="visitEntryPage"><strong>▣ บันทึกการรักษา</strong></button>
+        <button class="menu-card" data-page="monthlyPage"><strong>▤ สรุปรายงาน</strong></button>
       </div>
 
       <div class="clinic-summary" id="dashboardClinicSummary">
@@ -386,8 +404,25 @@ th{background:#f7faf8;color:#61736a}
           <h3 id="historyPatientTitle" style="margin-top:0">ข้อมูลคนไข้</h3>
           <div id="historyPatientMeta" style="color:#78857e;font-size:14px"></div>
         </div>
-        <div class="panel" style="margin-bottom:18px">
-          <h3 style="margin-top:0">บันทึกการรักษา</h3>
+        <div class="panel">
+          <h3 style="margin-top:0">ประวัติการรักษาย้อนหลัง</h3>
+          <p class="readonly-note">หน้านี้สำหรับดูข้อมูลย้อนหลังเท่านั้น หากต้องการเพิ่มข้อมูล ให้เลือกเมนู “บันทึกการรักษา”</p>
+          <div id="visitHistoryList"><p class="empty">เลือกคนไข้เพื่อดูประวัติการรักษา</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW TREATMENT ENTRY PAGE -->
+    <section id="visitEntryPage" class="hidden">
+      <div class="page-heading"><h2>บันทึกการรักษา</h2><button class="back-button" data-back>← กลับหน้าหลัก</button></div>
+      <div class="panel" style="margin-bottom:18px">
+        <label for="entryPatientSearch">ค้นหาคนไข้ (HN / ชื่อ / เบอร์โทรศัพท์)</label>
+        <input id="entryPatientSearch" placeholder="พิมพ์ HN ชื่อ หรือเบอร์โทรศัพท์">
+        <div id="entryPatientResults" style="margin-top:12px"></div><div id="entryPatientMessage" class="message"></div>
+      </div>
+      <div id="entryWorkspace" class="hidden">
+        <div class="panel">
+          <h3 id="entryPatientTitle" style="margin-top:0">ข้อมูลคนไข้</h3><div id="entryPatientMeta" class="muted-meta"></div>
           <form id="visitForm">
             <div class="form-grid">
               <div><label for="visitDate">วันที่รักษา *</label><input id="visitDate" type="date" required></div>
@@ -413,8 +448,21 @@ th{background:#f7faf8;color:#61736a}
           </form>
           <div id="visitSaveMessage" class="message"></div>
         </div>
-        <div class="panel" style="margin-bottom:18px">
-          <h3 style="margin-top:0">คอร์สการรักษา</h3>
+      </div>
+    </section>
+
+    <!-- COURSE MANAGEMENT PAGE -->
+    <section id="coursesPage" class="hidden">
+      <div class="page-heading"><h2>จัดการคอร์สการรักษา</h2><button class="back-button" data-back>← กลับหน้าหลัก</button></div>
+      <div class="panel" style="margin-bottom:18px">
+        <label for="coursePatientSearch">ค้นหาคนไข้ (HN / ชื่อ / เบอร์โทรศัพท์)</label>
+        <input id="coursePatientSearch" placeholder="พิมพ์ HN ชื่อ หรือเบอร์โทรศัพท์">
+        <div id="coursePatientResults" style="margin-top:12px"></div><div id="coursePatientMessage" class="message"></div>
+      </div>
+      <div id="courseWorkspace" class="hidden">
+        <div class="panel">
+          <h3 id="coursePatientTitle" style="margin-top:0">ข้อมูลคนไข้</h3><div id="coursePatientMeta" class="muted-meta"></div>
+          <h3>เพิ่มคอร์สการรักษา</h3>
           <form id="courseForm">
             <div class="form-grid">
               <div><label for="courseName">ชื่อคอร์ส *</label><input id="courseName" required></div>
@@ -428,11 +476,10 @@ th{background:#f7faf8;color:#61736a}
             <div class="form-actions"><button class="primary" type="submit">บันทึกคอร์ส</button></div>
           </form>
           <div id="courseMessage" class="message"></div>
-          <div class="table-wrap"><table><thead><tr><th>คอร์ส</th><th>ซื้อ</th><th>ใช้แล้ว</th><th>คงเหลือ</th><th>ยอดขาย</th><th>สถานะ</th></tr></thead><tbody id="courseTable"><tr><td colspan="6" class="empty">เลือกคนไข้เพื่อดูคอร์ส</td></tr></tbody></table></div>
         </div>
-        <div class="panel">
-          <h3 style="margin-top:0">ประวัติการรักษาย้อนหลัง</h3>
-          <div id="visitHistoryList"><p class="empty">กำลังโหลดข้อมูล...</p></div>
+        <div class="panel" style="margin-top:18px">
+          <h3 style="margin-top:0">คอร์สของคนไข้</h3>
+          <div class="table-wrap"><table><thead><tr><th>คอร์ส</th><th>วันที่ซื้อ</th><th>ซื้อทั้งหมด</th><th>ใช้แล้ว</th><th>คงเหลือ</th><th>ยอดขาย</th><th>สถานะ</th></tr></thead><tbody id="courseTable"><tr><td colspan="7" class="empty">เลือกคนไข้เพื่อดูคอร์ส</td></tr></tbody></table></div>
         </div>
       </div>
     </section>
@@ -545,6 +592,8 @@ const pageIds = [
   "patientsPage",
   "addPatientPage",
   "historyPage",
+  "visitEntryPage",
+  "coursesPage",
   "adminPage",
   "monthlyPage"
 ];
@@ -563,6 +612,15 @@ function showPage(pageId) {
   }
   if (pageId === "adminPage") loadClinic();
   if (pageId === "monthlyPage") loadMonthlySummary();
+  if (pageId === "visitEntryPage") {
+    $("entryPatientSearch").value = ""; $("entryPatientResults").innerHTML = "";
+    $("entryWorkspace").classList.add("hidden"); selectedEntryPatient = null;
+    $("visitDate").value = localToday(); $("visitFee").value = "0"; message("entryPatientMessage", "");
+  }
+  if (pageId === "coursesPage") {
+    $("coursePatientSearch").value = ""; $("coursePatientResults").innerHTML = "";
+    $("courseWorkspace").classList.add("hidden"); selectedCoursePatient = null; message("coursePatientMessage", "");
+  }
   if (pageId === "historyPage") {
     $("historyPatientSearch").value = "";
     $("historyPatientResults").innerHTML = "";
@@ -860,6 +918,17 @@ async function loadTodayVisits() {
   }
 }
 
+async function loadDashboardVisitStats() {
+  try {
+    const [visits,courses]=await Promise.all([
+      restRequest("visits",{select:"id",clinic_id:`eq.${CLINIC_ID}`}),
+      restRequest("patient_courses",{select:"id,status",clinic_id:`eq.${CLINIC_ID}`,status:"eq.active"})
+    ]);
+    $("allVisitCount").textContent=Array.isArray(visits)?visits.length:0;
+    $("activeCourseCount").textContent=Array.isArray(courses)?courses.length:0;
+  } catch(error) { $("allVisitCount").textContent="—";$("activeCourseCount").textContent="—";console.warn("Dashboard visit stats:",error); }
+}
+
 async function loadDashboard() {
   try {
     const result = await patientRequest("GET");
@@ -873,7 +942,7 @@ async function loadDashboard() {
     console.error("Dashboard patient count:", error);
   }
 
-  await Promise.all([loadTodayVisits(), loadDashboardClinicSummary()]);
+  await Promise.all([loadTodayVisits(), loadDashboardClinicSummary(), loadDashboardVisitStats()]);
 }
 
 /* ===== PATIENT LIST ===== */
@@ -1089,8 +1158,7 @@ async function selectHistoryPatient(patient) {
   $("historyWorkspace").classList.remove("hidden");
   $("historyPatientTitle").textContent = `${patient.patient_code} · ${patient.full_name}`;
   $("historyPatientMeta").textContent = `โทรศัพท์: ${patient.phone || "-"} | เพศ: ${patient.gender || "-"}`;
-  $("visitDate").value = localToday();
-  await Promise.all([loadPatientVisits(), loadPatientCourses()]);
+  await loadPatientVisits();
 }
 async function loadPatientVisits() {
   const host = $("visitHistoryList");
@@ -1098,7 +1166,7 @@ async function loadPatientVisits() {
   try {
     const visits = await restRequest("visits", {
       select:"id,visit_date,symptoms,symptom_location,pain_before,diagnosis,treatment_plan,result_after,pain_after,service_fee,doctor_name,notes,patient_course_id",
-      clinic_id:`eq.${CLINIC_ID}`, patient_id:`eq.${selectedHistoryPatient.id}`, order:"visit_date.desc,created_at.desc"
+      clinic_id:`eq.${CLINIC_ID}`, patient_id:`eq.${patientId}`, order:"visit_date.desc,created_at.desc"
     });
     if (!visits.length) { host.innerHTML='<p class="empty">ยังไม่มีประวัติการรักษา</p>'; return; }
     const ids = visits.map(v => v.id);
@@ -1120,20 +1188,45 @@ async function loadPatientVisits() {
     }).join("");
   } catch (error) { host.innerHTML=""; message("historyMessage", `โหลดประวัติไม่สำเร็จ: ${error.message}`); }
 }
-async function loadPatientCourses() {
+async function loadPatientCourses(patientId = selectedEntryPatient?.id || selectedCoursePatient?.id) {
   const host=$("courseTable"), select=$("visitCourse");
   host.innerHTML='<tr><td colspan="6" class="empty">กำลังโหลด...</td></tr>';
   try {
     const rows=await restRequest("patient_courses", {select:"id,course_name,purchase_date,sessions_purchased,sessions_used,sale_amount,expiry_date,status,notes",clinic_id:`eq.${CLINIC_ID}`,patient_id:`eq.${selectedHistoryPatient.id}`,order:"purchase_date.desc"});
-    host.innerHTML=rows.length?rows.map(c=>`<tr><td>${escapeHTML(c.course_name)}</td><td>${c.sessions_purchased}</td><td>${c.sessions_used}</td><td>${Math.max(0,c.sessions_purchased-c.sessions_used)}</td><td>${historyMoney(c.sale_amount)}</td><td>${escapeHTML(c.status)}</td></tr>`).join(""):'<tr><td colspan="6" class="empty">ยังไม่มีคอร์ส</td></tr>';
+    host.innerHTML=rows.length?rows.map(c=>`<tr><td>${escapeHTML(c.course_name)}</td><td>${formatDate(c.purchase_date)}</td><td>${c.sessions_purchased}</td><td>${c.sessions_used}</td><td>${Math.max(0,c.sessions_purchased-c.sessions_used)}</td><td>${historyMoney(c.sale_amount)}</td><td>${escapeHTML(c.status)}</td></tr>`).join(""):'<tr><td colspan="7" class="empty">ยังไม่มีคอร์ส</td></tr>';
     select.innerHTML='<option value="">ไม่ใช้คอร์ส</option>'+rows.filter(c=>c.status==="active" && c.sessions_used<c.sessions_purchased).map(c=>`<option value="${escapeHTML(c.id)}">${escapeHTML(c.course_name)} (เหลือ ${c.sessions_purchased-c.sessions_used} ครั้ง)</option>`).join("");
   } catch(error) { host.innerHTML='<tr><td colspan="6" class="empty">โหลดคอร์สไม่สำเร็จ</td></tr>'; message("courseMessage",error.message); }
 }
+let selectedEntryPatient = null;
+let selectedCoursePatient = null;
+async function searchPatientPicker(query, resultsId, messageId, dataAttr) {
+  const host=$(resultsId); if(!query.trim()){host.innerHTML="";return;}
+  host.innerHTML='<p class="empty">กำลังค้นหา...</p>';
+  try {
+    const result=await patientRequest("GET",{search:query.trim()});
+    const patients=extractPatients(result);
+    host.innerHTML=patients.length?patients.map(p=>`<button type="button" class="secondary" style="display:block;width:100%;text-align:left;margin:6px 0" data-${dataAttr}="${escapeHTML(p.id)}"><strong>${escapeHTML(p.patient_code)}</strong> · ${escapeHTML(p.full_name)} · ${escapeHTML(p.phone||"ไม่มีเบอร์โทร")}</button>`).join(""):'<p class="empty">ไม่พบคนไข้</p>';
+  } catch(error){host.innerHTML="";message(messageId,error.message);}
+}
+$("entryPatientSearch").addEventListener("input",()=>{clearTimeout(historySearchTimer);historySearchTimer=setTimeout(()=>searchPatientPicker($("entryPatientSearch").value,"entryPatientResults","entryPatientMessage","entry-patient"),350);});
+$("entryPatientResults").addEventListener("click",async event=>{
+  const b=event.target.closest("[data-entry-patient]");if(!b)return;
+  try{const r=await patientRequest("GET",{search:$("entryPatientSearch").value.trim()});selectedEntryPatient=extractPatients(r).find(p=>p.id===b.dataset.entryPatient);if(!selectedEntryPatient)throw new Error("ไม่พบข้อมูลคนไข้");
+    $("entryWorkspace").classList.remove("hidden");$("entryPatientTitle").textContent=`${selectedEntryPatient.patient_code} · ${selectedEntryPatient.full_name}`;$("entryPatientMeta").textContent=`โทรศัพท์: ${selectedEntryPatient.phone||"-"} | เพศ: ${selectedEntryPatient.gender||"-"}`;$("visitDate").value=localToday();await loadPatientCourses(selectedEntryPatient.id);
+  }catch(error){message("entryPatientMessage",error.message);}
+});
+$("coursePatientSearch").addEventListener("input",()=>{clearTimeout(historySearchTimer);historySearchTimer=setTimeout(()=>searchPatientPicker($("coursePatientSearch").value,"coursePatientResults","coursePatientMessage","course-patient"),350);});
+$("coursePatientResults").addEventListener("click",async event=>{
+  const b=event.target.closest("[data-course-patient]");if(!b)return;
+  try{const r=await patientRequest("GET",{search:$("coursePatientSearch").value.trim()});selectedCoursePatient=extractPatients(r).find(p=>p.id===b.dataset.coursePatient);if(!selectedCoursePatient)throw new Error("ไม่พบข้อมูลคนไข้");
+    $("courseWorkspace").classList.remove("hidden");$("coursePatientTitle").textContent=`${selectedCoursePatient.patient_code} · ${selectedCoursePatient.full_name}`;$("coursePatientMeta").textContent=`โทรศัพท์: ${selectedCoursePatient.phone||"-"} | เพศ: ${selectedCoursePatient.gender||"-"}`;await loadPatientCourses(selectedCoursePatient.id);
+  }catch(error){message("coursePatientMessage",error.message);}
+});
 $("visitForm").addEventListener("submit", async event => {
-  event.preventDefault(); if (!selectedHistoryPatient) return;
+  event.preventDefault(); if (!selectedEntryPatient) return;
   const button=$("saveVisitButton"); button.disabled=true;
   try {
-    const visitPayload={clinic_id:CLINIC_ID,patient_id:selectedHistoryPatient.id,visit_date:$("visitDate").value,symptoms:$("visitSymptoms").value.trim()||null,symptom_location:$("visitLocation").value.trim()||null,pain_before:$("visitPainBefore").value===""?null:Number($("visitPainBefore").value),diagnosis:$("visitDiagnosis").value.trim()||null,treatment_plan:$("visitPlan").value.trim()||null,result_after:$("visitResult").value.trim()||null,pain_after:$("visitPainAfter").value===""?null:Number($("visitPainAfter").value),service_fee:Number($("visitFee").value||0),doctor_name:$("visitDoctor").value.trim()||null,notes:$("visitNotes").value.trim()||null,patient_course_id:$("visitCourse").value||null};
+    const visitPayload={clinic_id:CLINIC_ID,patient_id:selectedEntryPatient.id,visit_date:$("visitDate").value,symptoms:$("visitSymptoms").value.trim()||null,symptom_location:$("visitLocation").value.trim()||null,pain_before:$("visitPainBefore").value===""?null:Number($("visitPainBefore").value),diagnosis:$("visitDiagnosis").value.trim()||null,treatment_plan:$("visitPlan").value.trim()||null,result_after:$("visitResult").value.trim()||null,pain_after:$("visitPainAfter").value===""?null:Number($("visitPainAfter").value),service_fee:Number($("visitFee").value||0),doctor_name:$("visitDoctor").value.trim()||null,notes:$("visitNotes").value.trim()||null,patient_course_id:$("visitCourse").value||null};
     const created=await restRequest("visits",{select:"id"},"POST",visitPayload);
     const visit=Array.isArray(created)?created[0]:created;
     const treatmentType=$("treatmentType").value.trim();
@@ -1144,16 +1237,16 @@ $("visitForm").addEventListener("submit", async event => {
     }
     message("visitSaveMessage","บันทึกประวัติการรักษาเรียบร้อยแล้ว",false);
     $("visitForm").reset(); $("visitDate").value=localToday(); $("visitFee").value="0";
-    await Promise.all([loadPatientVisits(),loadPatientCourses(),loadTodayVisits()]);
+    await Promise.all([loadPatientCourses(selectedEntryPatient.id),loadTodayVisits(),loadDashboardVisitStats()]);
   } catch(error){message("visitSaveMessage",`บันทึกไม่สำเร็จ: ${error.message}`);}
   finally{button.disabled=false;}
 });
 $("resetVisitButton").addEventListener("click",()=>{$("visitForm").reset();$("visitDate").value=localToday();$("visitFee").value="0";message("visitSaveMessage","");});
 $("courseForm").addEventListener("submit",async event=>{
-  event.preventDefault(); if(!selectedHistoryPatient)return;
+  event.preventDefault(); if(!selectedCoursePatient)return;
   try{
-    await restRequest("patient_courses",{},"POST",{clinic_id:CLINIC_ID,patient_id:selectedHistoryPatient.id,course_name:$("courseName").value.trim(),purchase_date:$("coursePurchaseDate").value,sessions_purchased:Number($("courseSessions").value),sessions_used:0,sale_amount:Number($("courseAmount").value),expiry_date:$("courseExpiry").value||null,status:$("courseStatus").value,notes:$("courseNotes").value.trim()||null});
-    $("courseForm").reset(); message("courseMessage","บันทึกคอร์สเรียบร้อยแล้ว",false); await loadPatientCourses();
+    await restRequest("patient_courses",{},"POST",{clinic_id:CLINIC_ID,patient_id:selectedCoursePatient.id,course_name:$("courseName").value.trim(),purchase_date:$("coursePurchaseDate").value,sessions_purchased:Number($("courseSessions").value),sessions_used:0,sale_amount:Number($("courseAmount").value),expiry_date:$("courseExpiry").value||null,status:$("courseStatus").value,notes:$("courseNotes").value.trim()||null});
+    $("courseForm").reset(); message("courseMessage","บันทึกคอร์สเรียบร้อยแล้ว",false); await loadPatientCourses(selectedCoursePatient.id);
   }catch(error){message("courseMessage",`บันทึกคอร์สไม่สำเร็จ: ${error.message}`);}
 });
 $("coursePurchaseDate").value=localToday();
