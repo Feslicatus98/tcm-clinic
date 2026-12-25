@@ -934,3 +934,252 @@ $("patientTable").addEventListener("click", async event => {
   } catch (error) {
     message("patientMessage", error.message);
   }
+});
+
+/* ===== SEARCH ===== */
+
+$("patientSearch").addEventListener("input", function() {
+  const search = this.value.trim();
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => loadPatients(search), 400);
+});
+
+/* ===== ADD / EDIT PATIENT ===== */
+
+$("patientForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const name = $("patientName").value.trim();
+  if (!name) {
+    message("addPatientMessage", "กรุณากรอกชื่อคนไข้");
+    return;
+  }
+  const button = $("savePatientButton");
+  button.disabled = true;
+  button.textContent = editingPatientId ? "กำลังบันทึกการแก้ไข..." : "กำลังบันทึก...";
+  const patient = {
+    full_name: name,
+    phone: $("patientPhone").value.trim() || null,
+    birth_date: $("patientBirth").value || null,
+    gender: $("patientGender").value || null,
+    allergies: $("patientAllergies").value.trim() || null,
+    notes: $("patientNotes").value.trim() || null
+  };
+  try {
+    if (editingPatientId) {
+      await patientRequest("PATCH", {body: {id: editingPatientId, ...patient}});
+      message("addPatientMessage", "บันทึกการแก้ไขข้อมูลเรียบร้อยแล้ว", false);
+    } else {
+      const now = new Date();
+      const dateCode = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("");
+      await patientRequest("POST", {body: {
+        clinic_id: CLINIC_ID,
+        patient_code: "PT-" + dateCode + "-" + Math.random().toString(36).slice(2,7).toUpperCase(),
+        ...patient
+      }});
+      message("addPatientMessage", "บันทึกข้อมูลคนไข้เรียบร้อยแล้ว", false);
+    }
+    editingPatientId = null;
+    $("patientForm").reset();
+    $("addPatientPage").querySelector("h2").textContent = "เพิ่มข้อมูลคนไข้";
+    $("savePatientButton").textContent = "บันทึกข้อมูล";
+    await loadDashboard();
+    setTimeout(() => showPage("patientsPage"), 500);
+  } catch (error) {
+    message("addPatientMessage", error.message || "บันทึกข้อมูลไม่สำเร็จ");
+  } finally {
+    button.disabled = false;
+    if (!editingPatientId) button.textContent = "บันทึกข้อมูล";
+  }
+});
+
+/* ===== MONTHLY SUMMARY ===== */
+
+function formatMoney(value) {
+  return Number(value || 0).toLocaleString("th-TH", {minimumFractionDigits:2, maximumFractionDigits:2}) + " บาท";
+}
+
+async function loadMonthlySummary() {
+  const monthInput = $("reportMonth");
+  if (!monthInput.value) {
+    const now = new Date();
+    monthInput.value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
+  }
+  const [year, month] = monthInput.value.split("-").map(Number);
+  const firstDay = `${year}-${String(month).padStart(2,"0")}-01`;
+  const lastDay = new Date(Date.UTC(year, month, 0)).toISOString().slice(0,10);
+  $("monthlyTable").innerHTML = '<tr><td colspan="4" class="empty">กำลังโหลดข้อมูล...</td></tr>';
+  message("monthlyMessage", "");
+  try {
+    const rows = await restRequest("visits", {
+      select: "id,patient_id,visit_date,service_fee",
+      clinic_id: `eq.${CLINIC_ID}`,
+      visit_date: `gte.${firstDay}`,
+      and: `(visit_date.lte.${lastDay})`,
+      order: "visit_date.asc"
+    });
+    const visits = Array.isArray(rows) ? rows : [];
+    const uniquePatients = new Set(visits.map(v => v.patient_id).filter(Boolean));
+    const revenue = visits.reduce((sum, v) => sum + Number(v.service_fee || 0), 0);
+    $("monthlyUniquePatients").textContent = uniquePatients.size.toLocaleString("th-TH");
+    $("monthlyVisitCount").textContent = visits.length.toLocaleString("th-TH");
+    $("monthlyRevenue").textContent = formatMoney(revenue);
+    const daily = new Map();
+    visits.forEach(v => {
+      const key = v.visit_date;
+      if (!daily.has(key)) daily.set(key, {count:0, patients:new Set(), revenue:0});
+      const item = daily.get(key);
+      item.count += 1;
+      if (v.patient_id) item.patients.add(v.patient_id);
+      item.revenue += Number(v.service_fee || 0);
+    });
+    const days = [...daily.entries()].sort((a,b) => a[0].localeCompare(b[0]));
+    $("monthlyTable").innerHTML = days.length ? days.map(([date, item]) => `
+      <tr><td>${formatDate(date)}</td><td>${item.count}</td><td>${item.patients.size}</td><td>${formatMoney(item.revenue)}</td></tr>
+    `).join("") : '<tr><td colspan="4" class="empty">ไม่มีรายการรักษาในเดือนนี้</td></tr>';
+  } catch (error) {
+    $("monthlyUniquePatients").textContent = "—";
+    $("monthlyVisitCount").textContent = "—";
+    $("monthlyRevenue").textContent = "—";
+    $("monthlyTable").innerHTML = '<tr><td colspan="4" class="empty">โหลดข้อมูลไม่สำเร็จ</td></tr>';
+    message("monthlyMessage", error.message);
+  }
+}
+
+$("loadMonthlyButton").addEventListener("click", loadMonthlySummary);
+
+/* ===== PATIENT HISTORY ===== */
+function localToday() {
+  return new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Bangkok"}).format(new Date());
+}
+function historyMoney(value) {
+  return Number(value || 0).toLocaleString("th-TH", {minimumFractionDigits:2, maximumFractionDigits:2}) + " บาท";
+}
+let historySearchTimer = null;
+async function searchHistoryPatients(query) {
+  const host = $("historyPatientResults");
+  if (!query.trim()) { host.innerHTML = ""; return; }
+  host.innerHTML = '<p class="empty">กำลังค้นหา...</p>';
+  try {
+    const result = await patientRequest("GET", {search:query.trim()});
+    const patients = extractPatients(result);
+    host.innerHTML = patients.length ? patients.map(p => `
+      <button type="button" class="secondary" style="display:block;width:100%;text-align:left;margin:6px 0" data-history-patient="${escapeHTML(p.id)}">
+        <strong>${escapeHTML(p.patient_code)}</strong> · ${escapeHTML(p.full_name)} · ${escapeHTML(p.phone || "ไม่มีเบอร์โทร")}
+      </button>`).join("") : '<p class="empty">ไม่พบคนไข้</p>';
+  } catch (error) {
+    host.innerHTML = ""; message("historyMessage", error.message);
+  }
+}
+$("historyPatientSearch").addEventListener("input", () => {
+  clearTimeout(historySearchTimer);
+  historySearchTimer = setTimeout(() => searchHistoryPatients($("historyPatientSearch").value), 350);
+});
+$("historyPatientResults").addEventListener("click", async event => {
+  const button = event.target.closest("[data-history-patient]");
+  if (!button) return;
+  try {
+    const result = await patientRequest("GET", {search:$("historyPatientSearch").value.trim()});
+    const patient = extractPatients(result).find(p => p.id === button.dataset.historyPatient);
+    if (!patient) throw new Error("ไม่พบข้อมูลคนไข้ กรุณาค้นหาใหม่");
+    await selectHistoryPatient(patient);
+  } catch (error) { message("historyMessage", error.message); }
+});
+async function selectHistoryPatient(patient) {
+  selectedHistoryPatient = patient;
+  $("historyWorkspace").classList.remove("hidden");
+  $("historyPatientTitle").textContent = `${patient.patient_code} · ${patient.full_name}`;
+  $("historyPatientMeta").textContent = `โทรศัพท์: ${patient.phone || "-"} | เพศ: ${patient.gender || "-"}`;
+  $("visitDate").value = localToday();
+  await Promise.all([loadPatientVisits(), loadPatientCourses()]);
+}
+async function loadPatientVisits() {
+  const host = $("visitHistoryList");
+  host.innerHTML = '<p class="empty">กำลังโหลดประวัติ...</p>';
+  try {
+    const visits = await restRequest("visits", {
+      select:"id,visit_date,symptoms,symptom_location,pain_before,diagnosis,treatment_plan,result_after,pain_after,service_fee,doctor_name,notes,patient_course_id",
+      clinic_id:`eq.${CLINIC_ID}`, patient_id:`eq.${selectedHistoryPatient.id}`, order:"visit_date.desc,created_at.desc"
+    });
+    if (!visits.length) { host.innerHTML='<p class="empty">ยังไม่มีประวัติการรักษา</p>'; return; }
+    const ids = visits.map(v => v.id);
+    const treatments = await restRequest("visit_treatments", {
+      select:"id,visit_id,treatment_type,acupuncture_points,details", clinic_id:`eq.${CLINIC_ID}`,
+      visit_id:`in.(${ids.join(",")})`, order:"created_at.asc"
+    });
+    host.innerHTML = visits.map(v => {
+      const related = treatments.filter(t => t.visit_id === v.id);
+      return `<article style="border:1px solid #e8ede9;border-radius:10px;padding:16px;margin:12px 0">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>${formatDate(v.visit_date)}</strong><strong>${historyMoney(v.service_fee)}</strong></div>
+        <p><b>อาการ:</b> ${escapeHTML(v.symptoms || "-")} ${v.symptom_location ? `(${escapeHTML(v.symptom_location)})` : ""}</p>
+        <p><b>ปวดก่อน/หลัง:</b> ${v.pain_before ?? "-"} / ${v.pain_after ?? "-"} · <b>วินิจฉัย:</b> ${escapeHTML(v.diagnosis || "-")}</p>
+        <p><b>วิธีรักษา:</b> ${escapeHTML(v.treatment_plan || "-")}</p>
+        <p><b>ผลหลังรักษา:</b> ${escapeHTML(v.result_after || "-")}</p>
+        ${related.length ? `<div><b>หัตถการ:</b>${related.map(t=>`<p>${escapeHTML(t.treatment_type)} · จุด: ${escapeHTML(t.acupuncture_points || "-")} · ${escapeHTML(t.details || "-")}</p>`).join("")}</div>` : ""}
+        <p><b>ผู้รักษา:</b> ${escapeHTML(v.doctor_name || "-")} · <b>หมายเหตุ:</b> ${escapeHTML(v.notes || "-")}</p>
+      </article>`;
+    }).join("");
+  } catch (error) { host.innerHTML=""; message("historyMessage", `โหลดประวัติไม่สำเร็จ: ${error.message}`); }
+}
+async function loadPatientCourses() {
+  const host=$("courseTable"), select=$("visitCourse");
+  host.innerHTML='<tr><td colspan="6" class="empty">กำลังโหลด...</td></tr>';
+  try {
+    const rows=await restRequest("patient_courses", {select:"id,course_name,purchase_date,sessions_purchased,sessions_used,sale_amount,expiry_date,status,notes",clinic_id:`eq.${CLINIC_ID}`,patient_id:`eq.${selectedHistoryPatient.id}`,order:"purchase_date.desc"});
+    host.innerHTML=rows.length?rows.map(c=>`<tr><td>${escapeHTML(c.course_name)}</td><td>${c.sessions_purchased}</td><td>${c.sessions_used}</td><td>${Math.max(0,c.sessions_purchased-c.sessions_used)}</td><td>${historyMoney(c.sale_amount)}</td><td>${escapeHTML(c.status)}</td></tr>`).join(""):'<tr><td colspan="6" class="empty">ยังไม่มีคอร์ส</td></tr>';
+    select.innerHTML='<option value="">ไม่ใช้คอร์ส</option>'+rows.filter(c=>c.status==="active" && c.sessions_used<c.sessions_purchased).map(c=>`<option value="${escapeHTML(c.id)}">${escapeHTML(c.course_name)} (เหลือ ${c.sessions_purchased-c.sessions_used} ครั้ง)</option>`).join("");
+  } catch(error) { host.innerHTML='<tr><td colspan="6" class="empty">โหลดคอร์สไม่สำเร็จ</td></tr>'; message("courseMessage",error.message); }
+}
+$("visitForm").addEventListener("submit", async event => {
+  event.preventDefault(); if (!selectedHistoryPatient) return;
+  const button=$("saveVisitButton"); button.disabled=true;
+  try {
+    const visitPayload={clinic_id:CLINIC_ID,patient_id:selectedHistoryPatient.id,visit_date:$("visitDate").value,symptoms:$("visitSymptoms").value.trim()||null,symptom_location:$("visitLocation").value.trim()||null,pain_before:$("visitPainBefore").value===""?null:Number($("visitPainBefore").value),diagnosis:$("visitDiagnosis").value.trim()||null,treatment_plan:$("visitPlan").value.trim()||null,result_after:$("visitResult").value.trim()||null,pain_after:$("visitPainAfter").value===""?null:Number($("visitPainAfter").value),service_fee:Number($("visitFee").value||0),doctor_name:$("visitDoctor").value.trim()||null,notes:$("visitNotes").value.trim()||null,patient_course_id:$("visitCourse").value||null};
+    const created=await restRequest("visits",{select:"id"},"POST",visitPayload);
+    const visit=Array.isArray(created)?created[0]:created;
+    const treatmentType=$("treatmentType").value.trim();
+    if(treatmentType){await restRequest("visit_treatments",{},"POST",{clinic_id:CLINIC_ID,visit_id:visit.id,treatment_type:treatmentType,acupuncture_points:$("acupuncturePoints").value.trim()||null,details:$("treatmentDetails").value.trim()||null});}
+    if(visitPayload.patient_course_id){
+      const courseRows=await restRequest("patient_courses",{select:"id,sessions_used,sessions_purchased",id:`eq.${visitPayload.patient_course_id}`});
+      if(courseRows[0]) await restRequest("patient_courses",{id:`eq.${visitPayload.patient_course_id}`,clinic_id:`eq.${CLINIC_ID}`},"PATCH",{sessions_used:Math.min(courseRows[0].sessions_purchased,courseRows[0].sessions_used+1)});
+    }
+    message("visitSaveMessage","บันทึกประวัติการรักษาเรียบร้อยแล้ว",false);
+    $("visitForm").reset(); $("visitDate").value=localToday(); $("visitFee").value="0";
+    await Promise.all([loadPatientVisits(),loadPatientCourses(),loadTodayVisits()]);
+  } catch(error){message("visitSaveMessage",`บันทึกไม่สำเร็จ: ${error.message}`);}
+  finally{button.disabled=false;}
+});
+$("resetVisitButton").addEventListener("click",()=>{$("visitForm").reset();$("visitDate").value=localToday();$("visitFee").value="0";message("visitSaveMessage","");});
+$("courseForm").addEventListener("submit",async event=>{
+  event.preventDefault(); if(!selectedHistoryPatient)return;
+  try{
+    await restRequest("patient_courses",{},"POST",{clinic_id:CLINIC_ID,patient_id:selectedHistoryPatient.id,course_name:$("courseName").value.trim(),purchase_date:$("coursePurchaseDate").value,sessions_purchased:Number($("courseSessions").value),sessions_used:0,sale_amount:Number($("courseAmount").value),expiry_date:$("courseExpiry").value||null,status:$("courseStatus").value,notes:$("courseNotes").value.trim()||null});
+    $("courseForm").reset(); message("courseMessage","บันทึกคอร์สเรียบร้อยแล้ว",false); await loadPatientCourses();
+  }catch(error){message("courseMessage",`บันทึกคอร์สไม่สำเร็จ: ${error.message}`);}
+});
+$("coursePurchaseDate").value=localToday();
+
+/* ===== LOGOUT ===== */
+
+$("logoutButton").addEventListener("click", () => {
+  currentSession = null;
+  isOwner = false;
+  editingPatientId = null;
+
+  $("adminButton").classList.add("hidden");
+  $("appScreen").classList.add("hidden");
+  $("loginScreen").classList.remove("hidden");
+  $("logoutButton").classList.add("hidden");
+
+  $("ownerName").textContent = "";
+  $("patientCount").textContent = "—";
+  $("todayCount").textContent = "—";
+  $("patientSummary").textContent = "รอเชื่อมข้อมูลจากฐานข้อมูล";
+
+  $("loginForm").reset();
+  message("loginMessage", "");
+  showPage("dashboardPage");
+});
+</script>
+
+</body>
+</html>
