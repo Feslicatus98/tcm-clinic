@@ -194,7 +194,7 @@ th{background:#f7faf8;color:#61736a}
     <p>ณ หทัย สหคลินิก ท่าพระ</p>
   </div>
   <div class="header-actions">
-    <button id="adminButton" class="admin-button hidden" type="button" title="ตั้งค่าระบบ" aria-label="ตั้งค่าระบบ">⚙️</button>
+    <button id="adminButton" class="admin-button hidden" type="button" title="Admin" aria-label="Admin">⚙️ Admin</button>
     <button id="logoutButton" class="hidden">ออกจากระบบ</button>
   </div>
 </header>
@@ -369,14 +369,71 @@ th{background:#f7faf8;color:#61736a}
       </div>
     </section>
 
-    <!-- OTHER MENU PLACEHOLDERS -->
+    <!-- PATIENT TREATMENT HISTORY -->
     <section id="historyPage" class="hidden">
       <div class="page-heading">
         <h2>ประวัติการรักษา</h2>
         <button class="back-button" data-back>← กลับหน้าหลัก</button>
       </div>
-      <div class="panel">
-        <p>ส่วนประวัติการรักษายังไม่ได้เชื่อมต่อข้อมูล</p>
+      <div class="panel" style="margin-bottom:18px">
+        <label for="historyPatientSearch">ค้นหาคนไข้ (HN / ชื่อ / เบอร์โทรศัพท์)</label>
+        <input id="historyPatientSearch" placeholder="พิมพ์ HN ชื่อ หรือเบอร์โทรศัพท์">
+        <div id="historyPatientResults" style="margin-top:12px"></div>
+        <div id="historyMessage" class="message"></div>
+      </div>
+      <div id="historyWorkspace" class="hidden">
+        <div class="panel" style="margin-bottom:18px">
+          <h3 id="historyPatientTitle" style="margin-top:0">ข้อมูลคนไข้</h3>
+          <div id="historyPatientMeta" style="color:#78857e;font-size:14px"></div>
+        </div>
+        <div class="panel" style="margin-bottom:18px">
+          <h3 style="margin-top:0">บันทึกการรักษา</h3>
+          <form id="visitForm">
+            <div class="form-grid">
+              <div><label for="visitDate">วันที่รักษา *</label><input id="visitDate" type="date" required></div>
+              <div><label for="visitFee">ค่ารักษา (บาท) *</label><input id="visitFee" type="number" min="0" step="0.01" value="0" required></div>
+              <div><label for="visitSymptoms">อาการสำคัญ</label><textarea id="visitSymptoms" rows="2"></textarea></div>
+              <div><label for="visitLocation">ตำแหน่งที่มีอาการ</label><input id="visitLocation"></div>
+              <div><label for="visitPainBefore">ระดับความปวดก่อนรักษา (0–10)</label><input id="visitPainBefore" type="number" min="0" max="10"></div>
+              <div><label for="visitDiagnosis">การวินิจฉัย</label><textarea id="visitDiagnosis" rows="2"></textarea></div>
+              <div><label for="visitPlan">แผน / วิธีการรักษา</label><textarea id="visitPlan" rows="2"></textarea></div>
+              <div><label for="visitResult">ผลหลังรักษา</label><textarea id="visitResult" rows="2"></textarea></div>
+              <div><label for="visitPainAfter">ระดับความปวดหลังรักษา (0–10)</label><input id="visitPainAfter" type="number" min="0" max="10"></div>
+              <div><label for="visitDoctor">ผู้รักษา</label><input id="visitDoctor"></div>
+              <div><label for="visitNotes">หมายเหตุ</label><textarea id="visitNotes" rows="2"></textarea></div>
+              <div><label for="visitCourse">ตัดจากคอร์ส (ถ้ามี)</label><select id="visitCourse"><option value="">ไม่ใช้คอร์ส</option></select></div>
+            </div>
+            <h4>รายละเอียดหัตถการ</h4>
+            <div class="form-grid">
+              <div><label for="treatmentType">ประเภทการรักษา</label><input id="treatmentType" placeholder="เช่น ฝังเข็ม / ทุยหนา / ครอบแก้ว"></div>
+              <div><label for="acupuncturePoints">จุดฝังเข็ม</label><input id="acupuncturePoints" placeholder="เช่น LI4, ST36, SP6"></div>
+              <div style="grid-column:1/-1"><label for="treatmentDetails">รายละเอียดหัตถการ</label><textarea id="treatmentDetails" rows="2"></textarea></div>
+            </div>
+            <div class="form-actions"><button id="saveVisitButton" class="primary" type="submit">บันทึกการรักษา</button><button id="resetVisitButton" class="secondary" type="button">ล้างแบบฟอร์ม</button></div>
+          </form>
+          <div id="visitSaveMessage" class="message"></div>
+        </div>
+        <div class="panel" style="margin-bottom:18px">
+          <h3 style="margin-top:0">คอร์สการรักษา</h3>
+          <form id="courseForm">
+            <div class="form-grid">
+              <div><label for="courseName">ชื่อคอร์ส *</label><input id="courseName" required></div>
+              <div><label for="coursePurchaseDate">วันที่ซื้อ *</label><input id="coursePurchaseDate" type="date" required></div>
+              <div><label for="courseSessions">จำนวนครั้งที่ซื้อ *</label><input id="courseSessions" type="number" min="1" step="1" required></div>
+              <div><label for="courseAmount">ยอดขาย (บาท) *</label><input id="courseAmount" type="number" min="0" step="0.01" required></div>
+              <div><label for="courseExpiry">วันหมดอายุ</label><input id="courseExpiry" type="date"></div>
+              <div><label for="courseStatus">สถานะ</label><select id="courseStatus"><option value="active">ใช้งาน</option><option value="completed">ครบคอร์ส</option><option value="expired">หมดอายุ</option><option value="cancelled">ยกเลิก</option></select></div>
+              <div style="grid-column:1/-1"><label for="courseNotes">หมายเหตุ</label><textarea id="courseNotes" rows="2"></textarea></div>
+            </div>
+            <div class="form-actions"><button class="primary" type="submit">บันทึกคอร์ส</button></div>
+          </form>
+          <div id="courseMessage" class="message"></div>
+          <div class="table-wrap"><table><thead><tr><th>คอร์ส</th><th>ซื้อ</th><th>ใช้แล้ว</th><th>คงเหลือ</th><th>ยอดขาย</th><th>สถานะ</th></tr></thead><tbody id="courseTable"><tr><td colspan="6" class="empty">เลือกคนไข้เพื่อดูคอร์ส</td></tr></tbody></table></div>
+        </div>
+        <div class="panel">
+          <h3 style="margin-top:0">ประวัติการรักษาย้อนหลัง</h3>
+          <div id="visitHistoryList"><p class="empty">กำลังโหลดข้อมูล...</p></div>
+        </div>
       </div>
     </section>
 
@@ -435,6 +492,7 @@ th{background:#f7faf8;color:#61736a}
       </div>
     </section>
 
+    <div class="inner-footer">TCM Clinic · Traditional Chinese Medicine</div>
   </main>
 </section>
 
@@ -455,6 +513,7 @@ let currentSession = null;
 let searchTimer = null;
 let isOwner = false;
 let editingPatientId = null;
+let selectedHistoryPatient = null;
 
 const $ = id => document.getElementById(id);
 
@@ -504,6 +563,13 @@ function showPage(pageId) {
   }
   if (pageId === "adminPage") loadClinic();
   if (pageId === "monthlyPage") loadMonthlySummary();
+  if (pageId === "historyPage") {
+    $("historyPatientSearch").value = "";
+    $("historyPatientResults").innerHTML = "";
+    $("historyWorkspace").classList.add("hidden");
+    selectedHistoryPatient = null;
+    message("historyMessage", "");
+  }
 }
 
 document.querySelectorAll("[data-page]").forEach(button => {
@@ -604,12 +670,6 @@ async function patientRequest(method = "GET", options = {}) {
     url.searchParams.set("search", options.search);
   }
 
-  // DELETE: ส่ง id ทั้งใน query string และ body เพื่อให้ตรงกับตัวอ่านค่า
-  // ของ Edge Function ได้ทั้งสองรูปแบบ
-  if (method === "DELETE" && options.body?.id) {
-    url.searchParams.set("id", options.body.id);
-  }
-
   const response = await fetch(url.toString(), {
     method,
     headers: {
@@ -653,7 +713,7 @@ async function restRequest(table, params, method = "GET", body = null) {
       "Content-Type": "application/json",
       "apikey": PUBLISHABLE_KEY,
       "Authorization": `Bearer ${currentSession.access_token}`,
-      ...(method === "PATCH" ? {"Prefer":"return=representation"} : {})
+      ...(method === "PATCH" || method === "POST" ? {"Prefer":"return=representation"} : {})
     },
     ...(body ? {body: JSON.stringify(body)} : {})
   });
@@ -664,34 +724,9 @@ async function restRequest(table, params, method = "GET", body = null) {
 
 async function loadMembershipRole() {
   isOwner = false;
-  const userId = currentSession?.user?.id
-    || currentSession?.user_id
-    || currentSession?.user?.user_id;
-
-  // Owner account registered for this clinic.
-  // Actual access to clinic data is still enforced by Supabase RLS.
-  const ownerAuthId = "f93e56b4-1c24-4ada-a082-675f50414bf8";
-
-  if (userId === ownerAuthId) {
-    isOwner = true;
-    try {
-      const rows = await restRequest("clinic_members", {
-        select: "role",
-        clinic_id: `eq.${CLINIC_ID}`,
-        user_id: `eq.${userId}`,
-        limit: "1"
-      });
-      if (Array.isArray(rows) && rows.length && !rows.some(row => row.role === "owner")) {
-        isOwner = false;
-      }
-    } catch (error) {
-      console.warn("ตรวจสอบบทบาทเจ้าของคลินิกไม่สำเร็จ:", error);
-    }
-    return;
-  }
-
-  if (!userId) return;
   try {
+    const userId = currentSession?.user?.id || currentSession?.user_id;
+    if (!userId) throw new Error("ไม่พบรหัสผู้ใช้ใน session");
     const rows = await restRequest("clinic_members", {
       select: "role",
       clinic_id: `eq.${CLINIC_ID}`,
@@ -866,11 +901,7 @@ async function loadPatients(search = "") {
         <td>${escapeHTML(p.gender || "-")}</td>
         <td>${escapeHTML(p.phone || "-")}</td>
         <td>${formatDate(p.created_at)}</td>
-        <td>
-          <button class="text-action" type="button" data-edit-patient="${escapeHTML(p.id)}">แก้ไข</button>
-          <span aria-hidden="true">/</span>
-          <button class="text-action" type="button" data-delete-patient="${escapeHTML(p.id)}">ลบ</button>
-        </td>
+        <td><button class="text-action" type="button" data-edit-patient="${escapeHTML(p.id)}">แก้ไข</button></td>
       </tr>
     `).join("");
 
@@ -882,24 +913,6 @@ async function loadPatients(search = "") {
 }
 
 $("patientTable").addEventListener("click", async event => {
-  const deleteButton = event.target.closest("[data-delete-patient]");
-  if (deleteButton) {
-    const patientId = deleteButton.dataset.deletePatient;
-    const confirmed = window.confirm("ยืนยันลบข้อมูลคนไข้รายการนี้หรือไม่? การลบอาจไม่สามารถเรียกคืนได้");
-    if (!confirmed) return;
-    deleteButton.disabled = true;
-    try {
-      await patientRequest("DELETE", {body: {id: patientId}});
-      message("patientMessage", "ลบข้อมูลคนไข้เรียบร้อยแล้ว", false);
-      await loadPatients($("patientSearch").value.trim());
-      await loadDashboard();
-    } catch (error) {
-      message("patientMessage", error.message || "ลบข้อมูลไม่สำเร็จ");
-      deleteButton.disabled = false;
-    }
-    return;
-  }
-
   const button = event.target.closest("[data-edit-patient]");
   if (!button) return;
   const patientId = button.dataset.editPatient;
@@ -921,141 +934,3 @@ $("patientTable").addEventListener("click", async event => {
   } catch (error) {
     message("patientMessage", error.message);
   }
-});
-
-/* ===== SEARCH ===== */
-
-$("patientSearch").addEventListener("input", function() {
-  const search = this.value.trim();
-  clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => loadPatients(search), 400);
-});
-
-/* ===== ADD / EDIT PATIENT ===== */
-
-$("patientForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  const name = $("patientName").value.trim();
-  if (!name) {
-    message("addPatientMessage", "กรุณากรอกชื่อคนไข้");
-    return;
-  }
-  const button = $("savePatientButton");
-  button.disabled = true;
-  button.textContent = editingPatientId ? "กำลังบันทึกการแก้ไข..." : "กำลังบันทึก...";
-  const patient = {
-    full_name: name,
-    phone: $("patientPhone").value.trim() || null,
-    birth_date: $("patientBirth").value || null,
-    gender: $("patientGender").value || null,
-    allergies: $("patientAllergies").value.trim() || null,
-    notes: $("patientNotes").value.trim() || null
-  };
-  try {
-    if (editingPatientId) {
-      await patientRequest("PATCH", {body: {id: editingPatientId, ...patient}});
-      message("addPatientMessage", "บันทึกการแก้ไขข้อมูลเรียบร้อยแล้ว", false);
-    } else {
-      const now = new Date();
-      const dateCode = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("");
-      await patientRequest("POST", {body: {
-        clinic_id: CLINIC_ID,
-        patient_code: "PT-" + dateCode + "-" + Math.random().toString(36).slice(2,7).toUpperCase(),
-        ...patient
-      }});
-      message("addPatientMessage", "บันทึกข้อมูลคนไข้เรียบร้อยแล้ว", false);
-    }
-    editingPatientId = null;
-    $("patientForm").reset();
-    $("addPatientPage").querySelector("h2").textContent = "เพิ่มข้อมูลคนไข้";
-    $("savePatientButton").textContent = "บันทึกข้อมูล";
-    await loadDashboard();
-    setTimeout(() => showPage("patientsPage"), 500);
-  } catch (error) {
-    message("addPatientMessage", error.message || "บันทึกข้อมูลไม่สำเร็จ");
-  } finally {
-    button.disabled = false;
-    if (!editingPatientId) button.textContent = "บันทึกข้อมูล";
-  }
-});
-
-/* ===== MONTHLY SUMMARY ===== */
-
-function formatMoney(value) {
-  return Number(value || 0).toLocaleString("th-TH", {minimumFractionDigits:2, maximumFractionDigits:2}) + " บาท";
-}
-
-async function loadMonthlySummary() {
-  const monthInput = $("reportMonth");
-  if (!monthInput.value) {
-    const now = new Date();
-    monthInput.value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
-  }
-  const [year, month] = monthInput.value.split("-").map(Number);
-  const firstDay = `${year}-${String(month).padStart(2,"0")}-01`;
-  const lastDay = new Date(Date.UTC(year, month, 0)).toISOString().slice(0,10);
-  $("monthlyTable").innerHTML = '<tr><td colspan="4" class="empty">กำลังโหลดข้อมูล...</td></tr>';
-  message("monthlyMessage", "");
-  try {
-    const rows = await restRequest("visits", {
-      select: "id,patient_id,visit_date,service_fee",
-      clinic_id: `eq.${CLINIC_ID}`,
-      visit_date: `gte.${firstDay}`,
-      and: `(visit_date.lte.${lastDay})`,
-      order: "visit_date.asc"
-    });
-    const visits = Array.isArray(rows) ? rows : [];
-    const uniquePatients = new Set(visits.map(v => v.patient_id).filter(Boolean));
-    const revenue = visits.reduce((sum, v) => sum + Number(v.service_fee || 0), 0);
-    $("monthlyUniquePatients").textContent = uniquePatients.size.toLocaleString("th-TH");
-    $("monthlyVisitCount").textContent = visits.length.toLocaleString("th-TH");
-    $("monthlyRevenue").textContent = formatMoney(revenue);
-    const daily = new Map();
-    visits.forEach(v => {
-      const key = v.visit_date;
-      if (!daily.has(key)) daily.set(key, {count:0, patients:new Set(), revenue:0});
-      const item = daily.get(key);
-      item.count += 1;
-      if (v.patient_id) item.patients.add(v.patient_id);
-      item.revenue += Number(v.service_fee || 0);
-    });
-    const days = [...daily.entries()].sort((a,b) => a[0].localeCompare(b[0]));
-    $("monthlyTable").innerHTML = days.length ? days.map(([date, item]) => `
-      <tr><td>${formatDate(date)}</td><td>${item.count}</td><td>${item.patients.size}</td><td>${formatMoney(item.revenue)}</td></tr>
-    `).join("") : '<tr><td colspan="4" class="empty">ไม่มีรายการรักษาในเดือนนี้</td></tr>';
-  } catch (error) {
-    $("monthlyUniquePatients").textContent = "—";
-    $("monthlyVisitCount").textContent = "—";
-    $("monthlyRevenue").textContent = "—";
-    $("monthlyTable").innerHTML = '<tr><td colspan="4" class="empty">โหลดข้อมูลไม่สำเร็จ</td></tr>';
-    message("monthlyMessage", error.message);
-  }
-}
-
-$("loadMonthlyButton").addEventListener("click", loadMonthlySummary);
-
-/* ===== LOGOUT ===== */
-
-$("logoutButton").addEventListener("click", () => {
-  currentSession = null;
-  isOwner = false;
-  editingPatientId = null;
-
-  $("adminButton").classList.add("hidden");
-  $("appScreen").classList.add("hidden");
-  $("loginScreen").classList.remove("hidden");
-  $("logoutButton").classList.add("hidden");
-
-  $("ownerName").textContent = "";
-  $("patientCount").textContent = "—";
-  $("todayCount").textContent = "—";
-  $("patientSummary").textContent = "รอเชื่อมข้อมูลจากฐานข้อมูล";
-
-  $("loginForm").reset();
-  message("loginMessage", "");
-  showPage("dashboardPage");
-});
-</script>
-
-</body>
-</html>
