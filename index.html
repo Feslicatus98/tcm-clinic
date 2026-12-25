@@ -96,45 +96,118 @@ footer{text-align:center;color:#929b95;font-size:12px;padding:30px}
 const SUPABASE_URL = "https://fusyfdzhqkpurswdqvwr.supabase.co";
 const PUBLISHABLE_KEY = "sb_publishable_C-TaK53W8w98Mw5KOy5eSw_iMCEguAF";
 
+
 let currentSession = null;
+
+const CLINIC_ID = "07506ade-1822-4571-9f0b-7578468d9933";
 
 const loginArea = document.getElementById("loginArea");
 const dashboard = document.getElementById("dashboard");
 const message = document.getElementById("message");
 const loginButton = document.getElementById("loginButton");
 
-document.getElementById("loginForm").addEventListener("submit", async function(e){
+async function patientRequest(method, data = {}, search = "") {
+  if (!currentSession?.access_token) {
+    throw new Error("กรุณาเข้าสู่ระบบใหม่");
+  }
+
+  let endpoint =
+    SUPABASE_URL +
+    "/functions/v1/tcm-patients?clinic_id=" +
+    encodeURIComponent(CLINIC_ID);
+
+  if (method === "GET" && search) {
+    endpoint += "&search=" + encodeURIComponent(search);
+  }
+
+  const options = {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": PUBLISHABLE_KEY,
+      "Authorization": "Bearer " + currentSession.access_token
+    }
+  };
+
+  if (method === "POST") {
+    options.body = JSON.stringify({
+      ...data,
+      clinic_id: CLINIC_ID
+    });
+  }
+
+  const response = await fetch(endpoint, options);
+  const result = await response.json();
+
+  if (!response.ok || !result.success) {
+    throw new Error(result.error || "ไม่สามารถดำเนินการได้");
+  }
+
+  return result;
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+async function updateDashboardCount() {
+  try {
+    const result = await patientRequest("GET");
+    const number = document.querySelector(".cards .card .number");
+
+    if (number) {
+      number.textContent = result.count;
+    }
+  } catch (error) {
+    console.error("Dashboard count:", error);
+  }
+}
+
+document.getElementById("loginForm").addEventListener("submit", async function(e) {
   e.preventDefault();
+
   message.textContent = "";
   loginButton.disabled = true;
   loginButton.textContent = "กำลังเข้าสู่ระบบ...";
 
   try {
-    const response = await fetch(SUPABASE_URL + "/functions/v1/tcm-login", {
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json",
-        "apikey":PUBLISHABLE_KEY
-      },
-      body:JSON.stringify({
-        username:document.getElementById("username").value.trim(),
-        password:document.getElementById("password").value
-      })
-    });
+    const response = await fetch(
+      SUPABASE_URL + "/functions/v1/tcm-login",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": PUBLISHABLE_KEY
+        },
+        body: JSON.stringify({
+          username: document.getElementById("username").value.trim(),
+          password: document.getElementById("password").value
+        })
+      }
+    );
 
     const result = await response.json();
 
-    if(!response.ok || !result.success || !result.session){
+    if (!response.ok || !result.success || !result.session) {
       throw new Error(result.error || "เข้าสู่ระบบไม่สำเร็จ");
     }
 
     currentSession = result.session;
+
     document.getElementById("ownerName").textContent = result.username;
     loginArea.hidden = true;
     dashboard.hidden = false;
     document.getElementById("logout").hidden = false;
 
-  } catch(error) {
+    await updateDashboardCount();
+
+  } catch (error) {
     message.textContent = error.message;
   } finally {
     loginButton.disabled = false;
@@ -142,24 +215,185 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
   }
 });
 
-function showPage(type){
-  const pages = {
-    patients:["รายชื่อคนไข้","ส่วนนี้จะเชื่อมกับทะเบียนคนไข้ใน Supabase"],
-    add:["เพิ่มคนไข้","แบบฟอร์มลงทะเบียนคนไข้จะสร้างในขั้นตอนถัดไป"],
-    visits:["ประวัติการรักษา","ส่วนนี้จะเชื่อมกับประวัติการรักษาใน Supabase"],
-    clinic:["ข้อมูลคลินิก","ส่วนจัดการคลินิกจะพัฒนาในขั้นตอนถัดไป"]
-  };
+function showPage(type) {
   const page = document.getElementById("page");
-  page.innerHTML = "<h3>"+pages[type][0]+"</h3><p>"+pages[type][1]+"</p><button class='action' onclick='closePage()'>กลับหน้าภาพรวม</button>";
   page.hidden = false;
-  page.scrollIntoView({behavior:"smooth"});
+
+  if (type === "patients") {
+    renderPatients();
+    return;
+  }
+
+  if (type === "add") {
+    renderAddPatient();
+    return;
+  }
+
+  const pages = {
+    visits: ["ประวัติการรักษา", "ส่วนนี้จะเชื่อมกับประวัติการรักษาในขั้นตอนถัดไป"],
+    clinic: ["ข้อมูลคลินิก", "ส่วนจัดการข้อมูลคลินิกจะพัฒนาในขั้นตอนถัดไป"]
+  };
+
+  page.innerHTML = `
+    <h3>${pages[type][0]}</h3>
+    <p>${pages[type][1]}</p>
+    <button class="action" onclick="closePage()">กลับหน้าภาพรวม</button>
+  `;
+
+  page.scrollIntoView({ behavior: "smooth" });
 }
 
-function closePage(){
+async function renderPatients(search = "") {
+  const page = document.getElementById("page");
+
+  page.hidden = false;
+  page.innerHTML = `
+    <h3>👥 รายชื่อคนไข้</h3>
+    <input id="patientSearch" placeholder="ค้นหารหัส ชื่อ หรือเบอร์โทร">
+    <button class="action" onclick="showPage('add')">+ เพิ่มคนไข้</button>
+    <p id="patientMessage">กำลังโหลดข้อมูล...</p>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;margin-top:15px">
+        <thead>
+          <tr style="background:#edf5ef;text-align:left">
+            <th style="padding:10px">รหัส</th>
+            <th style="padding:10px">ชื่อ-นามสกุล</th>
+            <th style="padding:10px">เบอร์โทร</th>
+            <th style="padding:10px">เพศ</th>
+          </tr>
+        </thead>
+        <tbody id="patientRows"></tbody>
+      </table>
+    </div>
+    <button class="action" style="margin-top:18px" onclick="closePage()">กลับหน้าภาพรวม</button>
+  `;
+
+  const searchInput = document.getElementById("patientSearch");
+  searchInput.value = search;
+
+  searchInput.addEventListener("input", function() {
+    renderPatients(this.value);
+  });
+
+  try {
+    const result = await patientRequest("GET", {}, search);
+    const rows = document.getElementById("patientRows");
+
+    if (!result.patients.length) {
+      document.getElementById("patientMessage").textContent =
+        "ยังไม่มีข้อมูลคนไข้";
+      return;
+    }
+
+    document.getElementById("patientMessage").textContent =
+      "พบคนไข้ " + result.count + " คน";
+
+    rows.innerHTML = result.patients.map(patient => `
+      <tr style="border-bottom:1px solid #eee">
+        <td style="padding:10px">${escapeHTML(patient.patient_code)}</td>
+        <td style="padding:10px">${escapeHTML(patient.full_name)}</td>
+        <td style="padding:10px">${escapeHTML(patient.phone || "-")}</td>
+        <td style="padding:10px">${escapeHTML(patient.gender || "-")}</td>
+      </tr>
+    `).join("");
+
+  } catch (error) {
+    document.getElementById("patientMessage").textContent =
+      "โหลดข้อมูลไม่สำเร็จ: " + error.message;
+  }
+
+  page.scrollIntoView({ behavior: "smooth" });
+}
+
+function renderAddPatient() {
+  const page = document.getElementById("page");
+
+  page.hidden = false;
+  page.innerHTML = `
+    <h3>➕ เพิ่มคนไข้ใหม่</h3>
+
+    <form id="addPatientForm">
+      <label>รหัสคนไข้ *</label>
+      <input id="newCode" required placeholder="เช่น PT0001">
+
+      <label>ชื่อ-นามสกุล *</label>
+      <input id="newName" required>
+
+      <label>วันเกิด</label>
+      <input id="newBirth" type="date">
+
+      <label>เบอร์โทรศัพท์</label>
+      <input id="newPhone" type="tel">
+
+      <label>เพศ</label>
+      <select id="newGender">
+        <option value="">ไม่ระบุ</option>
+        <option value="ชาย">ชาย</option>
+        <option value="หญิง">หญิง</option>
+        <option value="อื่นๆ">อื่นๆ</option>
+      </select>
+
+      <label>ประวัติแพ้ยา</label>
+      <textarea id="newAllergies" rows="3"></textarea>
+
+      <label>หมายเหตุ</label>
+      <textarea id="newNotes" rows="3"></textarea>
+
+      <p id="addMessage"></p>
+
+      <button class="action" id="savePatientButton" type="submit">
+        บันทึกคนไข้
+      </button>
+      <button type="button" onclick="showPage('patients')"
+        style="padding:11px;border:0;background:#eee;border-radius:8px">
+        ยกเลิก
+      </button>
+    </form>
+  `;
+
+  document.getElementById("addPatientForm").addEventListener(
+    "submit",
+    async function(e) {
+      e.preventDefault();
+
+      const button = document.getElementById("savePatientButton");
+      const status = document.getElementById("addMessage");
+
+      button.disabled = true;
+      button.textContent = "กำลังบันทึก...";
+
+      try {
+        await patientRequest("POST", {
+          patient_code: document.getElementById("newCode").value.trim(),
+          full_name: document.getElementById("newName").value.trim(),
+          birth_date: document.getElementById("newBirth").value || null,
+          phone: document.getElementById("newPhone").value.trim(),
+          gender: document.getElementById("newGender").value,
+          allergies: document.getElementById("newAllergies").value.trim(),
+          notes: document.getElementById("newNotes").value.trim()
+        });
+
+        alert("บันทึกข้อมูลคนไข้สำเร็จ");
+        await updateDashboardCount();
+        renderPatients();
+
+      } catch (error) {
+        status.textContent = "บันทึกไม่สำเร็จ: " + error.message;
+      } finally {
+        button.disabled = false;
+        button.textContent = "บันทึกคนไข้";
+      }
+    }
+  );
+
+  page.scrollIntoView({ behavior: "smooth" });
+}
+
+function closePage() {
   document.getElementById("page").hidden = true;
 }
 
-document.getElementById("logout").addEventListener("click",function(){
+document.getElementById("logout").addEventListener("click", function() {
   currentSession = null;
   dashboard.hidden = true;
   loginArea.hidden = false;
@@ -167,6 +401,3 @@ document.getElementById("logout").addEventListener("click",function(){
   document.getElementById("loginForm").reset();
   message.textContent = "";
 });
-</script>
-</body>
-</html>
