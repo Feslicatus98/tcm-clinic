@@ -194,7 +194,7 @@ th{background:#f7faf8;color:#61736a}
     <p>ณ หทัย สหคลินิก ท่าพระ</p>
   </div>
   <div class="header-actions">
-    <button id="adminButton" class="admin-button hidden" type="button" title="Admin" aria-label="Admin">⚙️ Admin</button>
+    <button id="adminButton" class="admin-button hidden" type="button" title="ตั้งค่าระบบ" aria-label="ตั้งค่าระบบ">⚙️</button>
     <button id="logoutButton" class="hidden">ออกจากระบบ</button>
   </div>
 </header>
@@ -860,7 +860,11 @@ async function loadPatients(search = "") {
         <td>${escapeHTML(p.gender || "-")}</td>
         <td>${escapeHTML(p.phone || "-")}</td>
         <td>${formatDate(p.created_at)}</td>
-        <td><button class="text-action" type="button" data-edit-patient="${escapeHTML(p.id)}">แก้ไข</button></td>
+        <td>
+          <button class="text-action" type="button" data-edit-patient="${escapeHTML(p.id)}">แก้ไข</button>
+          <span aria-hidden="true">/</span>
+          <button class="text-action" type="button" data-delete-patient="${escapeHTML(p.id)}">ลบ</button>
+        </td>
       </tr>
     `).join("");
 
@@ -872,6 +876,24 @@ async function loadPatients(search = "") {
 }
 
 $("patientTable").addEventListener("click", async event => {
+  const deleteButton = event.target.closest("[data-delete-patient]");
+  if (deleteButton) {
+    const patientId = deleteButton.dataset.deletePatient;
+    const confirmed = window.confirm("ยืนยันลบข้อมูลคนไข้รายการนี้หรือไม่? การลบอาจไม่สามารถเรียกคืนได้");
+    if (!confirmed) return;
+    deleteButton.disabled = true;
+    try {
+      await patientRequest("DELETE", {body: {id: patientId}});
+      message("patientMessage", "ลบข้อมูลคนไข้เรียบร้อยแล้ว", false);
+      await loadPatients($("patientSearch").value.trim());
+      await loadDashboard();
+    } catch (error) {
+      message("patientMessage", error.message || "ลบข้อมูลไม่สำเร็จ");
+      deleteButton.disabled = false;
+    }
+    return;
+  }
+
   const button = event.target.closest("[data-edit-patient]");
   if (!button) return;
   const patientId = button.dataset.editPatient;
