@@ -117,6 +117,21 @@ main{padding:28px 24px 45px}
 .menu-card p{font-size:13px;color:#849089;margin:8px 0 0}
 .menu-icon{font-size:18px;margin-right:8px}
 
+/* ADMIN AND REPORTS */
+.admin-button{font-size:18px;padding:9px 12px!important;margin-right:4px}
+.header-actions{display:flex;align-items:center;gap:8px}
+.clinic-summary{margin-top:30px;background:#fff;border:1px solid #e8ede9;border-radius:12px;padding:18px 20px;color:#61736a;font-size:14px;line-height:1.8}
+.clinic-summary strong{color:#35594b}
+.text-action{background:none;border:0;padding:4px 2px;color:#28634f;text-decoration:underline;font-size:14px}
+.stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.stat-box{background:#f7faf8;border:1px solid #e8ede9;border-radius:10px;padding:16px}
+.stat-box strong{display:block;font-size:24px;color:#205747;margin-bottom:5px}
+.stat-box span{font-size:13px;color:#78857e}
+.month-toolbar{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:18px}
+.month-toolbar>div{min-width:190px}
+.admin-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.admin-menu button{text-align:left;padding:16px;border:1px solid #dfe5e0;background:#fff;border-radius:10px;color:#35594b}
+
 /* INNER PAGES */
 .page-heading{
   display:flex;align-items:center;
@@ -163,7 +178,7 @@ th{background:#f7faf8;color:#61736a}
   .header{padding:15px;min-height:78px}
   .brand h1{font-size:20px}
   main{padding:22px 15px}
-  .summary-grid,.menu-grid{grid-template-columns:1fr}
+  .summary-grid,.menu-grid,.admin-menu,.stats-grid{grid-template-columns:1fr}
   .form-grid{grid-template-columns:1fr}
   .summary-card{min-height:145px}
 }
@@ -178,7 +193,10 @@ th{background:#f7faf8;color:#61736a}
     <h1>🌿 TCM CLINIC</h1>
     <p>ณ หทัย สหคลินิก ท่าพระ</p>
   </div>
-  <button id="logoutButton" class="hidden">ออกจากระบบ</button>
+  <div class="header-actions">
+    <button id="adminButton" class="admin-button hidden" type="button" title="Admin" aria-label="Admin">⚙️ Admin</button>
+    <button id="logoutButton" class="hidden">ออกจากระบบ</button>
+  </div>
 </header>
 
 <!-- LOGIN -->
@@ -250,12 +268,15 @@ th{background:#f7faf8;color:#61736a}
           <p>ดูบันทึกการรักษา</p>
         </button>
 
-        <button class="menu-card" data-page="clinicPage">
-          <strong><span class="menu-icon">🗂️</span>ข้อมูลคลินิก</strong>
-          <p>จัดการข้อมูลคลินิก</p>
+        <button class="menu-card" data-page="monthlyPage">
+          <strong><span class="menu-icon">📊</span>สรุปยอดประจำเดือน</strong>
+          <p>ดูจำนวนคนไข้ การรักษา และรายได้</p>
         </button>
       </div>
 
+      <div class="clinic-summary" id="dashboardClinicSummary">
+        <strong>ณ หทัย สหคลินิก ท่าพระ</strong>
+      </div>
       <div class="footer">TCM Clinic · Traditional Chinese Medicine</div>
     </section>
 
@@ -281,10 +302,11 @@ th{background:#f7faf8;color:#61736a}
                 <th>เพศ</th>
                 <th>เบอร์โทรศัพท์</th>
                 <th>วันที่ลงทะเบียน</th>
+                <th>จัดการ</th>
               </tr>
             </thead>
             <tbody id="patientTable">
-              <tr><td colspan="5" class="empty">กำลังโหลดข้อมูล...</td></tr>
+              <tr><td colspan="6" class="empty">กำลังโหลดข้อมูล...</td></tr>
             </tbody>
           </table>
         </div>
@@ -358,14 +380,58 @@ th{background:#f7faf8;color:#61736a}
       </div>
     </section>
 
-    <section id="clinicPage" class="hidden">   <div class="page-heading">     <h2>ข้อมูลคลินิก</h2>     <button class="back-button" data-back>← กลับหน้าหลัก</button>   </div>    <div class="panel">     <form id="clinicForm">       <div class="form-grid">         <div>           <label for="clinicName">ชื่อคลินิก *</label>           <input id="clinicName" required>         </div>          <div>           <label for="clinicPhone">เบอร์โทรศัพท์</label>           <input id="clinicPhone" type="tel">         </div>          <div>           <label for="clinicLicense">เลขที่ใบอนุญาต</label>           <input id="clinicLicense">         </div>          <div>           <label for="clinicAddress">ที่อยู่คลินิก</label>           <textarea id="clinicAddress" rows="3"></textarea>         </div>       </div>        <div id="clinicMessage" class="message"></div>        <div class="form-actions">         <button id="saveClinicButton" class="primary" type="submit">           บันทึกข้อมูลคลินิก         </button>       </div>     </form>   </div> </section>
+    <!-- ADMIN: OWNER ONLY -->
+    <section id="adminPage" class="hidden">
       <div class="page-heading">
-        <h2>ข้อมูลคลินิก</h2>
-        <button class="back-button" data-back>← กลับหน้าหลัก</button>
+        <h2>Admin</h2>
+        <button class="back-button" data-back>← กลับ Dashboard</button>
       </div>
       <div class="panel">
-        <p>ณ หทัย สหคลินิก ท่าพระ</p>
-        <p>ส่วนจัดการข้อมูลคลินิกยังไม่ได้เชื่อมต่อ</p>
+        <div class="admin-menu">
+          <button type="button" id="adminClinicTab">🏥 ข้อมูลคลินิก</button>
+          <button type="button" id="adminPatientsTab">👥 จัดการข้อมูลคนไข้</button>
+        </div>
+        <div id="adminClinicSection">
+          <h3>ข้อมูลคลินิก</h3>
+          <form id="clinicForm">
+            <div class="form-grid">
+              <div><label for="clinicName">ชื่อคลินิก *</label><input id="clinicName" required></div>
+              <div><label for="clinicPhone">เบอร์โทรศัพท์</label><input id="clinicPhone" type="tel"></div>
+              <div><label for="clinicLicense">เลขที่ใบอนุญาต</label><input id="clinicLicense"></div>
+              <div><label for="clinicAddress">ที่อยู่คลินิก</label><textarea id="clinicAddress" rows="3"></textarea></div>
+            </div>
+            <div id="clinicMessage" class="message"></div>
+            <div class="form-actions"><button id="saveClinicButton" class="primary" type="submit">บันทึกข้อมูลคลินิก</button></div>
+          </form>
+        </div>
+        <div id="adminMessage" class="message"></div>
+      </div>
+    </section>
+
+    <!-- MONTHLY SUMMARY -->
+    <section id="monthlyPage" class="hidden">
+      <div class="page-heading">
+        <h2>สรุปยอดประจำเดือน</h2>
+        <button class="back-button" data-back>← กลับ Dashboard</button>
+      </div>
+      <div class="panel">
+        <div class="month-toolbar">
+          <div><label for="reportMonth">เลือกเดือน</label><input id="reportMonth" type="month"></div>
+          <button id="loadMonthlyButton" class="primary" type="button">แสดงข้อมูล</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box"><strong id="monthlyUniquePatients">—</strong><span>คนไข้ไม่ซ้ำ</span></div>
+          <div class="stat-box"><strong id="monthlyVisitCount">—</strong><span>จำนวนครั้งเข้ารับการรักษา</span></div>
+          <div class="stat-box"><strong id="monthlyRevenue">—</strong><span>รายได้รวม</span></div>
+        </div>
+        <h3>รายละเอียดแยกตามวัน</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>วันที่</th><th>จำนวนครั้ง</th><th>คนไข้ไม่ซ้ำ</th><th>รายได้</th></tr></thead>
+            <tbody id="monthlyTable"><tr><td colspan="4" class="empty">เลือกเดือนเพื่อดูข้อมูล</td></tr></tbody>
+          </table>
+        </div>
+        <div id="monthlyMessage" class="message"></div>
       </div>
     </section>
 
@@ -388,6 +454,8 @@ const PATIENTS_URL = `${SUPABASE_URL}/functions/v1/tcm-patients`;
 
 let currentSession = null;
 let searchTimer = null;
+let isOwner = false;
+let editingPatientId = null;
 
 const $ = id => document.getElementById(id);
 
@@ -419,10 +487,15 @@ const pageIds = [
   "patientsPage",
   "addPatientPage",
   "historyPage",
-  "clinicPage"
+  "adminPage",
+  "monthlyPage"
 ];
 
 function showPage(pageId) {
+  if (pageId === "adminPage" && !isOwner) {
+    alert("หน้านี้สำหรับเจ้าของคลินิกเท่านั้น");
+    return;
+  }
   pageIds.forEach(id => $(id).classList.add("hidden"));
   $(pageId).classList.remove("hidden");
 
@@ -430,6 +503,8 @@ function showPage(pageId) {
     $("patientSearch").value = "";
     loadPatients("");
   }
+  if (pageId === "adminPage") loadClinic();
+  if (pageId === "monthlyPage") loadMonthlySummary();
 }
 
 document.querySelectorAll("[data-page]").forEach(button => {
@@ -440,8 +515,18 @@ document.querySelectorAll("[data-back]").forEach(button => {
   button.addEventListener("click", () => showPage("dashboardPage"));
 });
 
+$("adminButton").addEventListener("click", () => showPage("adminPage"));
+$("adminClinicTab").addEventListener("click", () => {
+  $("adminClinicSection").classList.remove("hidden");
+  loadClinic();
+});
+$("adminPatientsTab").addEventListener("click", () => showPage("patientsPage"));
+
 $("cancelAddPatient").addEventListener("click", () => {
   $("patientForm").reset();
+  editingPatientId = null;
+  $("addPatientPage").querySelector("h2").textContent = "เพิ่มข้อมูลคนไข้";
+  $("savePatientButton").textContent = "บันทึกข้อมูล";
   message("addPatientMessage", "");
   showPage("dashboardPage");
 });
@@ -483,11 +568,14 @@ $("loginForm").addEventListener("submit", async event => {
     }
 
     currentSession = result.session;
+    await loadMembershipRole();
 
     $("ownerName").textContent = result.username || $("username").value;
     $("loginScreen").classList.add("hidden");
     $("appScreen").classList.remove("hidden");
     $("logoutButton").classList.remove("hidden");
+    if (isOwner) $("adminButton").classList.remove("hidden");
+    else $("adminButton").classList.add("hidden");
     $("loginForm").reset();
 
     showPage("dashboardPage");
@@ -545,9 +633,46 @@ function extractPatients(result) {
 
 /* ===== DASHBOARD ===== */
 
-  /* ===== CLINIC INFORMATION ===== */
+  /* ===== MEMBERSHIP / OWNER CHECK ===== */
 
+const REST_URL = `${SUPABASE_URL}/rest/v1`;
 const CLINICS_URL = `${SUPABASE_URL}/rest/v1/clinics`;
+
+async function restRequest(table, params, method = "GET", body = null) {
+  if (!currentSession?.access_token) throw new Error("กรุณาเข้าสู่ระบบใหม่");
+  const url = new URL(`${REST_URL}/${table}`);
+  Object.entries(params || {}).forEach(([key, value]) => url.searchParams.set(key, value));
+  const response = await fetch(url.toString(), {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": PUBLISHABLE_KEY,
+      "Authorization": `Bearer ${currentSession.access_token}`,
+      ...(method === "PATCH" ? {"Prefer":"return=representation"} : {})
+    },
+    ...(body ? {body: JSON.stringify(body)} : {})
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.message || result.error || `อ่านข้อมูล ${table} ไม่สำเร็จ`);
+  return result;
+}
+
+async function loadMembershipRole() {
+  isOwner = false;
+  try {
+    const userId = currentSession?.user?.id || currentSession?.user_id;
+    if (!userId) throw new Error("ไม่พบรหัสผู้ใช้ใน session");
+    const rows = await restRequest("clinic_members", {
+      select: "role",
+      clinic_id: `eq.${CLINIC_ID}`,
+      user_id: `eq.${userId}`,
+      limit: "1"
+    });
+    isOwner = Array.isArray(rows) && rows.some(row => row.role === "owner");
+  } catch (error) {
+    console.warn("ตรวจสอบสิทธิ์ Admin ไม่สำเร็จ:", error);
+  }
+}
 
 async function clinicRequest(method = "GET", body = null) {
   if (!currentSession?.access_token) {
@@ -630,6 +755,7 @@ $("clinicForm").addEventListener("submit", async event => {
     }
 
     message("clinicMessage", "บันทึกข้อมูลคลินิกเรียบร้อยแล้ว", false);
+    await loadDashboardClinicSummary();
 
   } catch (error) {
     message("clinicMessage", error.message);
@@ -638,7 +764,37 @@ $("clinicForm").addEventListener("submit", async event => {
     button.textContent = "บันทึกข้อมูลคลินิก";
   }
 });
-  
+
+async function loadDashboardClinicSummary() {
+  try {
+    const rows = await clinicRequest("GET");
+    const clinic = Array.isArray(rows) ? rows[0] : null;
+    if (!clinic) return;
+    const parts = [`<strong>${escapeHTML(clinic.clinic_name || "ณ หทัย สหคลินิก ท่าพระ")}</strong>`];
+    if (clinic.clinic_address) parts.push(`ที่อยู่: ${escapeHTML(clinic.clinic_address)}`);
+    if (clinic.clinic_phone) parts.push(`โทร: ${escapeHTML(clinic.clinic_phone)}`);
+    if (clinic.license_number) parts.push(`เลขที่ใบอนุญาต: ${escapeHTML(clinic.license_number)}`);
+    $("dashboardClinicSummary").innerHTML = parts.join("<br>");
+  } catch (error) {
+    console.warn("Dashboard clinic summary:", error);
+  }
+}
+
+async function loadTodayVisits() {
+  const today = new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Bangkok"}).format(new Date());
+  try {
+    const rows = await restRequest("visits", {
+      select: "id",
+      clinic_id: `eq.${CLINIC_ID}`,
+      visit_date: `eq.${today}`
+    });
+    $("todayCount").textContent = Array.isArray(rows) ? rows.length : 0;
+  } catch (error) {
+    $("todayCount").textContent = "—";
+    console.warn("Today visits:", error);
+  }
+}
+
 async function loadDashboard() {
   try {
     const result = await patientRequest("GET");
@@ -652,8 +808,7 @@ async function loadDashboard() {
     console.error("Dashboard patient count:", error);
   }
 
-  // ยังไม่แสดงจำนวนการรักษาจริง จนกว่าจะเชื่อมข้อมูล visits
-  $("todayCount").textContent = "—";
+  await Promise.all([loadTodayVisits(), loadDashboardClinicSummary()]);
 }
 
 /* ===== PATIENT LIST ===== */
@@ -670,7 +825,7 @@ async function loadPatients(search = "") {
 
     if (!patients.length) {
       $("patientTable").innerHTML =
-        '<tr><td colspan="5" class="empty">ไม่พบข้อมูลคนไข้</td></tr>';
+        '<tr><td colspan="6" class="empty">ไม่พบข้อมูลคนไข้</td></tr>';
       return;
     }
 
@@ -681,15 +836,40 @@ async function loadPatients(search = "") {
         <td>${escapeHTML(p.gender || "-")}</td>
         <td>${escapeHTML(p.phone || "-")}</td>
         <td>${formatDate(p.created_at)}</td>
+        <td><button class="text-action" type="button" data-edit-patient="${escapeHTML(p.id)}">แก้ไข</button></td>
       </tr>
     `).join("");
 
   } catch (error) {
     $("patientTable").innerHTML =
-      '<tr><td colspan="5" class="empty">โหลดข้อมูลไม่สำเร็จ</td></tr>';
+      '<tr><td colspan="6" class="empty">โหลดข้อมูลไม่สำเร็จ</td></tr>';
     message("patientMessage", error.message);
   }
 }
+
+$("patientTable").addEventListener("click", async event => {
+  const button = event.target.closest("[data-edit-patient]");
+  if (!button) return;
+  const patientId = button.dataset.editPatient;
+  try {
+    const result = await patientRequest("GET", {search: ""});
+    const patient = extractPatients(result).find(item => item.id === patientId);
+    if (!patient) throw new Error("ไม่พบข้อมูลคนไข้รายการนี้");
+    editingPatientId = patient.id;
+    $("patientName").value = patient.full_name || "";
+    $("patientPhone").value = patient.phone || "";
+    $("patientBirth").value = patient.birth_date || "";
+    $("patientGender").value = patient.gender || "";
+    $("patientAllergies").value = patient.allergies || "";
+    $("patientNotes").value = patient.notes || "";
+    $("addPatientPage").querySelector("h2").textContent = `แก้ไขข้อมูลคนไข้ ${patient.patient_code || ""}`;
+    $("savePatientButton").textContent = "บันทึกการแก้ไข";
+    message("addPatientMessage", "แก้ไขข้อมูลเดิม ระบบจะไม่เปลี่ยนรหัส HN", false);
+    showPage("addPatientPage");
+  } catch (error) {
+    message("patientMessage", error.message);
+  }
+});
 
 /* ===== SEARCH ===== */
 
@@ -699,33 +879,19 @@ $("patientSearch").addEventListener("input", function() {
   searchTimer = setTimeout(() => loadPatients(search), 400);
 });
 
-/* ===== ADD PATIENT ===== */
+/* ===== ADD / EDIT PATIENT ===== */
 
 $("patientForm").addEventListener("submit", async event => {
   event.preventDefault();
-
   const name = $("patientName").value.trim();
-
   if (!name) {
     message("addPatientMessage", "กรุณากรอกชื่อคนไข้");
     return;
   }
-
   const button = $("savePatientButton");
   button.disabled = true;
-  button.textContent = "กำลังบันทึก...";
-
-  const now = new Date();
-  const dateCode = [
-    now.getFullYear(),
-    String(now.getMonth() + 1).padStart(2, "0"),
-    String(now.getDate()).padStart(2, "0")
-  ].join("");
-
+  button.textContent = editingPatientId ? "กำลังบันทึกการแก้ไข..." : "กำลังบันทึก...";
   const patient = {
-    clinic_id: CLINIC_ID,
-    patient_code: "PT-" + dateCode + "-" +
-      Math.random().toString(36).slice(2, 7).toUpperCase(),
     full_name: name,
     phone: $("patientPhone").value.trim() || null,
     birth_date: $("patientBirth").value || null,
@@ -733,30 +899,97 @@ $("patientForm").addEventListener("submit", async event => {
     allergies: $("patientAllergies").value.trim() || null,
     notes: $("patientNotes").value.trim() || null
   };
-
   try {
-    await patientRequest("POST", {body: patient});
-
+    if (editingPatientId) {
+      await patientRequest("PATCH", {body: {id: editingPatientId, ...patient}});
+      message("addPatientMessage", "บันทึกการแก้ไขข้อมูลเรียบร้อยแล้ว", false);
+    } else {
+      const now = new Date();
+      const dateCode = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("");
+      await patientRequest("POST", {body: {
+        clinic_id: CLINIC_ID,
+        patient_code: "PT-" + dateCode + "-" + Math.random().toString(36).slice(2,7).toUpperCase(),
+        ...patient
+      }});
+      message("addPatientMessage", "บันทึกข้อมูลคนไข้เรียบร้อยแล้ว", false);
+    }
+    editingPatientId = null;
     $("patientForm").reset();
-    message("addPatientMessage", "บันทึกข้อมูลคนไข้เรียบร้อยแล้ว", false);
-
+    $("addPatientPage").querySelector("h2").textContent = "เพิ่มข้อมูลคนไข้";
+    $("savePatientButton").textContent = "บันทึกข้อมูล";
     await loadDashboard();
-
-    setTimeout(() => showPage("patientsPage"), 600);
-
+    setTimeout(() => showPage("patientsPage"), 500);
   } catch (error) {
     message("addPatientMessage", error.message || "บันทึกข้อมูลไม่สำเร็จ");
   } finally {
     button.disabled = false;
-    button.textContent = "บันทึกข้อมูล";
+    if (!editingPatientId) button.textContent = "บันทึกข้อมูล";
   }
 });
+
+/* ===== MONTHLY SUMMARY ===== */
+
+function formatMoney(value) {
+  return Number(value || 0).toLocaleString("th-TH", {minimumFractionDigits:2, maximumFractionDigits:2}) + " บาท";
+}
+
+async function loadMonthlySummary() {
+  const monthInput = $("reportMonth");
+  if (!monthInput.value) {
+    const now = new Date();
+    monthInput.value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
+  }
+  const [year, month] = monthInput.value.split("-").map(Number);
+  const firstDay = `${year}-${String(month).padStart(2,"0")}-01`;
+  const lastDay = new Date(Date.UTC(year, month, 0)).toISOString().slice(0,10);
+  $("monthlyTable").innerHTML = '<tr><td colspan="4" class="empty">กำลังโหลดข้อมูล...</td></tr>';
+  message("monthlyMessage", "");
+  try {
+    const rows = await restRequest("visits", {
+      select: "id,patient_id,visit_date,service_fee",
+      clinic_id: `eq.${CLINIC_ID}`,
+      visit_date: `gte.${firstDay}`,
+      and: `(visit_date.lte.${lastDay})`,
+      order: "visit_date.asc"
+    });
+    const visits = Array.isArray(rows) ? rows : [];
+    const uniquePatients = new Set(visits.map(v => v.patient_id).filter(Boolean));
+    const revenue = visits.reduce((sum, v) => sum + Number(v.service_fee || 0), 0);
+    $("monthlyUniquePatients").textContent = uniquePatients.size.toLocaleString("th-TH");
+    $("monthlyVisitCount").textContent = visits.length.toLocaleString("th-TH");
+    $("monthlyRevenue").textContent = formatMoney(revenue);
+    const daily = new Map();
+    visits.forEach(v => {
+      const key = v.visit_date;
+      if (!daily.has(key)) daily.set(key, {count:0, patients:new Set(), revenue:0});
+      const item = daily.get(key);
+      item.count += 1;
+      if (v.patient_id) item.patients.add(v.patient_id);
+      item.revenue += Number(v.service_fee || 0);
+    });
+    const days = [...daily.entries()].sort((a,b) => a[0].localeCompare(b[0]));
+    $("monthlyTable").innerHTML = days.length ? days.map(([date, item]) => `
+      <tr><td>${formatDate(date)}</td><td>${item.count}</td><td>${item.patients.size}</td><td>${formatMoney(item.revenue)}</td></tr>
+    `).join("") : '<tr><td colspan="4" class="empty">ไม่มีรายการรักษาในเดือนนี้</td></tr>';
+  } catch (error) {
+    $("monthlyUniquePatients").textContent = "—";
+    $("monthlyVisitCount").textContent = "—";
+    $("monthlyRevenue").textContent = "—";
+    $("monthlyTable").innerHTML = '<tr><td colspan="4" class="empty">โหลดข้อมูลไม่สำเร็จ</td></tr>';
+    message("monthlyMessage", error.message);
+  }
+}
+
+$("loadMonthlyButton").addEventListener("click", loadMonthlySummary);
 
 /* ===== LOGOUT ===== */
 
 $("logoutButton").addEventListener("click", () => {
   currentSession = null;
+  isOwner = false;
+  editingPatientId = null;
 
+  $("adminButton").classList.add("hidden");
   $("appScreen").classList.add("hidden");
   $("loginScreen").classList.remove("hidden");
   $("logoutButton").classList.add("hidden");
